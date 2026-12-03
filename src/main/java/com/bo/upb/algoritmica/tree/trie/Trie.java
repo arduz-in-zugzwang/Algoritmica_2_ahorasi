@@ -241,26 +241,42 @@ public class Trie  {
         return total;
     }
 
-    public static boolean deletePalabra(Node node, String palabra){
-        return deletePalabraAux(node, palabra,0,getPalabras(node)
-                ,getPalabras(node).size() );
+    public void deletePalabra(String palabra){
+//        deletePalabraAux(node,palabra,0,getPalabras(node));
+        deletePalabraAux(root,palabra,0);
+//        System.out.println(node.getValueToPrint());
     }
 
-    public static boolean deletePalabraAux(Node node, String palabra,
-                                           int pos,List<String> lasPalabras,
-                                           int original){
-        if (node == null) return false;
-
-        if (palabra.length() == pos){
-            if (node.isEndWord()) return true;
+    public static boolean deletePalabraAux(Node node, String palabra, int pos){
+        if (node == null) {
+            return false;
         }
 
-        for (Node child : node.getChildren()) {
-            if (searchRec(node,palabra)){
-                if (!node.isLeaf())
-                    lasPalabras.remove(palabra);
-            }
-            if (lasPalabras.size() < original) return true;
+        if (pos == palabra.length()) {
+            if (!node.isEndWord()) return false; // la palabra no existe
+            node.setEndWord(false);
+            return node.isLeaf(); // hoja: el padre lo desenlaza / no hoja: solo desmarcado
+        }
+
+        char letra = palabra.charAt(pos);
+        int indice = Character.toUpperCase(letra) - 'A';
+
+        if (indice < 0 || indice >= node.getChildren().length) {
+            return false;
+        }
+
+        Node hijo = node.getChildren()[indice];
+        if (hijo == null || hijo.getValue() != letra) {
+            return false;
+        }
+
+        boolean borrarHijo = deletePalabraAux(hijo, palabra, pos + 1);
+
+        if (borrarHijo) {
+            node.getChildren()[indice] = null; // desenlazo al hijo
+            // sigo subiendo solo si este nodo ya no sirve:
+            // no es fin de otra palabra y quedó sin hijos
+            return !node.isEndWord() && node.isLeaf();
         }
         return false;
     }
@@ -297,6 +313,15 @@ public class Trie  {
         practica.add("DEDO");
         practica.add("DOS");
         practica.add("OLA");
+        TNPrintUtil.print(practica.root);
+        System.out.println("----------------------------");
+        practica.deletePalabra( "OLA");
+        TNPrintUtil.print(practica.root);
+        System.out.println("----------------------------");
+        practica.deletePalabra( "DOS");
+        TNPrintUtil.print(practica.root);
+        System.out.println("----------------------------");
+        practica.deletePalabra( "DE");
         TNPrintUtil.print(practica.root);
 
     }
