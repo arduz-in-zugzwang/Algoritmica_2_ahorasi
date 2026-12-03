@@ -11,7 +11,79 @@ import java.util.*;
  * @version v1.0
  */
 public class TNPrintUtil {
+    public static void printAll(List<? extends INode>iRoots ){
 
+        List<String> lines = new ArrayList<>();
+
+        for (INode root : iRoots) {
+
+            if (root == null)
+                continue;
+
+            setViewedFalse(root);
+            int depth = dpt(root);
+            setViewedFalse(root);
+
+            String[] dataLevels = new String[depth];
+            String[] edgesLevels = new String[depth];
+
+            Arrays.fill(dataLevels, "");
+            Arrays.fill(edgesLevels, "");
+
+            dataLevels[0] = printRec(root, 0,
+                    dataLevels, edgesLevels,
+                    null, new HashMap<>(), root);
+
+            int width = 0;
+
+            for (int i = 0; i < depth; i++) {
+                width = Math.max(width, dataLevels[i].length());
+                width = Math.max(width, edgesLevels[i].length());
+            }
+
+            int previousWidth = lines.isEmpty()
+                    ? 0 : lines.get(0).length();
+
+            while (lines.size() < depth * 2 - 1) {
+                lines.add(spaces(previousWidth));
+            }
+
+            for (int i = 0; i < lines.size(); i++) {
+
+                String content = "";
+
+                if (i / 2 < depth) {
+                    content = i % 2 == 0
+                            ? dataLevels[i / 2]
+                            : edgesLevels[i / 2 + 1 < depth
+                            ? i / 2 + 1 : 0];
+                }
+
+                lines.set(i, lines.get(i) + content
+                        + spaces(width - content.length()) + "    ");
+            }
+        }
+
+        for (String line : lines) {
+            System.out.println(line);
+        }
+        //SOLO VERTICAL
+//        if (iRoots == null || iRoots.isEmpty()) {
+//            System.out.println("(Heap vacio)");
+//            return;
+//        }
+//
+//        for (INode root : iRoots) {
+//
+//            print(root);
+//
+//            System.out.println();
+//        }
+        //una lista de interfae
+    }
+
+    //modifico un print o hago una replica
+    //el objetivo no es todar metodos en donde ya esta funcionando
     public static void print(INode iRoot) {
         if (iRoot == null) {
             System.out.println("(Arbol vacío)");
@@ -38,7 +110,11 @@ public class TNPrintUtil {
             System.out.println(dataLevels[i]);
         }
     }
-
+    //nada modificar el print recursivo que devuelve algo
+    //el primer valor que devulve es la raiz y de ahi viene las lineas
+    //va a ver tres filas para los datos y luego dos filas para las fechas
+    //la fecha empiza a poner en la la fila 1
+    //podemos crear un metodo print
     private static String printRec(INode node, int level, String[] dataLevels, String[] edgesLevels, INode parent, Map<String, String> childrenMap, INode root) {
         if (node == null) // CASO BASE
             return "";
@@ -182,7 +258,7 @@ public class TNPrintUtil {
                 boolean estaEnMedio = false;
                 if (childrenSize % 2 == 1 && countWord - 1 == childrenSize / 2) { // size impar y es elemento del centro
                     if ((indexStartResult >= i && indexStartResult <= i + word.length() - 1)
-                        || (indexEndResult >= i && indexEndResult <= i + word.length() - 1)) { // posicion hijo coincide con posicion padre
+                            || (indexEndResult >= i && indexEndResult <= i + word.length() - 1)) { // posicion hijo coincide con posicion padre
                         estaEnMedio = true;
                     }
                 }

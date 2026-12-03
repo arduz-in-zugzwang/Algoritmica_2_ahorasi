@@ -148,11 +148,8 @@ public class BinomialHeap {
         for (int value : values) {
             f.insert(value);
         }
-//        TNPrintUtil.printAll(f.getTrees().stream()
-//                .map(NarioTree::getRoot).toList());
-
-
-
+        TNPrintUtil.printAll(f.getTrees().stream()
+                .map(NarioTree::getRoot).toList());
 
 //        System.out.println();
 //        for (NarioTree t : f.getTrees()) {

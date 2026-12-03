@@ -1,7 +1,8 @@
 package com.bo.upb.algoritmica.tree.trie;
 
-import com.bo.upb.algoritmica.tree.trie.print.TNPrint;
-import com.bo.upb.algoritmica.tree.trie.print.TNPrintUtil;
+import com.bo.upb.algoritmica.tree.print.nario.TNPrintUtil;
+//import com.bo.upb.algoritmica.tree.print.TNPrintUtil; ya no usamos carpeta print en trie
+//todo se basa en la carpeta de nario y ya, al menos para imprimir
 import lombok.Getter;
 
 import java.util.ArrayList;
@@ -15,13 +16,19 @@ import java.util.Objects;
  * @since 1.0
  */
 @Getter
-public class Trie implements TNPrint {
+public class Trie  {
     private Node root;
     private int size;
 
     public Trie() {
         root = new Node('#', false);
         size = 1;
+    }
+
+    public void addAll(String...words){
+        for (String word : words) {
+            add(word);
+        }
     }
 
     public void add(String word) {
@@ -74,6 +81,54 @@ public class Trie implements TNPrint {
 
     public static List<String> getPalabras(Node node){
         return getPalabras(node, "", new ArrayList<>());
+    }
+
+    public List<String> getWords(){
+        List<String> words= new ArrayList<>();
+        getWordsRec(root,"",words);
+        return words;
+    }
+
+    public void getWordsRec(Node node, String word, List<String> wordsResult){
+        if(node.getValue()!= '#'){
+            word+=node.getValue();
+        }
+        if(node.isLeaf()){
+            wordsResult.add(word);
+            return;
+        }
+        if(node.isEndWord()){
+            wordsResult.add(word);
+        }
+        for (Node child : node.getChildren()) {
+            if(child!=null){
+                getWordsRec(child,word,wordsResult);
+            }}
+    }
+
+    public int countNodes(Node node){
+        if(node.isLeaf()){
+            return 1;
+        }
+        int contar=1;
+        for (Node child : node.getChildren()) {
+            if(child!=null){
+                contar+=countNodes(child);
+            }}
+        return contar;
+    }
+
+    public int countLeaves(Node node){
+        if(node.isLeaf()){
+            return 1;
+        }
+        int contar=0;
+        for (Node child : node.getChildren() ) {
+            if(child!=null){
+                contar+=countLeaves(child);
+            }
+        }
+        return contar;
     }
 
     public static boolean search(Node node,String word){
@@ -242,7 +297,7 @@ public class Trie implements TNPrint {
         practica.add("DEDO");
         practica.add("DOS");
         practica.add("OLA");
-        TNPrintUtil.print(practica);
+        TNPrintUtil.print(practica.root);
 
     }
 }
