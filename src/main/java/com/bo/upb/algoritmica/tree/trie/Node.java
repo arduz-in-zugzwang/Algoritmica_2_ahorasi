@@ -44,9 +44,10 @@ public class Node {
 
     @Override
     public String toString() {
+        String devolver = endWord ? ""+value+"." : ""+value;
         return "Node{" +
                 "value=" + value +
-                ", endWord=" + endWord +
+                ", endWord=" + endWord+"." +
                 ", children=" + children +
                 '}';
     }

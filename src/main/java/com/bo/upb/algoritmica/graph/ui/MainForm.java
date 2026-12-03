@@ -20,6 +20,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Random;
 
+import static com.bo.upb.algoritmica.graph.la.GraphLA.asignarPesos;
+
 /**
  * MainForm
  *
@@ -219,21 +221,31 @@ public class MainForm extends JFrame implements IEventosGraficador {
     }
 
     private GraphLA createGraphDefault(){
-        GraphLA g;
-        g = new GraphLA("A", "B", "C", "D", "E", "F", "G");
-        g.addAristasBI("A", "B|5", "C|8", "D|7");
-        g.addAristasBI("B", "D|9", "F|3");
-        g.addAristasBI("C", "D|6", "G|4");
-        g.addAristasBI("D", "E|3", "F|6", "G|5");
-        g.addAristasBI("E", "F|5", "G|9");
-        g.prim();
-        return g;
+//        GraphLA g;
+//        g = new GraphLA("A", "B", "C", "D", "E", "F", "G");
+//        g.addAristasBI("A", "B|5", "C|8", "D|7");
+//        g.addAristasBI("B", "D|9", "F|3");
+//        g.addAristasBI("C", "D|6", "G|4");
+//        g.addAristasBI("D", "E|3", "F|6", "G|5");
+//        g.addAristasBI("E", "F|5", "G|9");
+//        g.prim();
+//        return g;
+
+        GraphLA g1 = new GraphLA("A", "B", "C", "D", "E", "F");
+        g1.addAristas("A","B","C");
+        g1.addAristas("B","C");
+        g1.addAristas("C", "D","F");
+        g1.addAristas("D","A","E");
+        g1.addAristas("E","F");
+        g1.addAristas("F","A","D");
+        System.out.println(asignarPesos("A"));
+        return g1;
     }
 
     private void showGraphx(GraphLA g) {
         showGraphx(g, Map.of(
-                "A", new Point(90, 28), "B", new Point(330, 28), "F", new Point(570, 28),
-                "C", new Point(90, 188), "D", new Point(330, 188), "E", new Point(570, 188),
+                "A", new Point(90, 120), "B", new Point(175, 25), "F", new Point(90, 255),
+                "C", new Point(250, 120), "D", new Point(250, 255), "E", new Point(175, 345),
                 "G", new Point(330, 348)));
     }
 
@@ -262,8 +274,8 @@ public class MainForm extends JFrame implements IEventosGraficador {
                 Double pesoInverso = inversas.get(origen);
                 String etiqueta = peso == null ? "" : peso.toString();
                 if (!Objects.equals(peso, pesoInverso)) {
-                    etiqueta = origen + " → " + destino + ": " + (peso == null ? "sin peso" : peso)
-                            + " / " + destino + " → " + origen + ": "
+                    etiqueta = origen + " -> " + destino + ": " + (peso == null ? "sin peso" : peso)
+                            + " / " + destino + " -> " + origen + ": "
                             + (pesoInverso == null ? "sin peso" : pesoInverso);
                 }
                 graficadorPnl.dibujarArista(origen, destino, etiqueta, true);

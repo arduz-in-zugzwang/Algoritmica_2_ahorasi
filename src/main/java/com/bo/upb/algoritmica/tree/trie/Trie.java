@@ -24,7 +24,6 @@ public class Trie implements TNPrint {
         size = 1;
     }
 
-
     public void add(String word) {
         Node node = root;
         for (int i = 0; i < word.length(); i++) {
@@ -77,10 +76,6 @@ public class Trie implements TNPrint {
         return getPalabras(node, "", new ArrayList<>());
     }
 
-    public static int countCadena(String cadena){
-        return 0;
-    }
-
     public static boolean search(Node node,String word){
         //si la palabra existe en el arbol
         List<String> palabras= getPalabras(node);
@@ -90,6 +85,61 @@ public class Trie implements TNPrint {
         }
 
         return false;
+    }
+
+    public static boolean search2(Node node, String word) {
+        if (node == null || word == null) {
+            return false;
+        }
+
+        Node actual = node;
+
+        for (int i = 0; i < word.length(); i++) {
+            char letra = word.charAt(i);
+            int indice = Character.toUpperCase(letra) - 'A';
+
+            if (indice < 0 || indice >= actual.getChildren().length) {
+                return false;
+            }
+
+            Node hijo = actual.getChildren()[indice];
+
+            if (hijo == null || hijo.getValue() != letra) {
+                return false;
+            }
+
+            actual = hijo;
+        }
+
+        return actual.isEndWord();
+    }
+
+    public static boolean searchRec(Node node, String word) {
+        if (node == null || word == null) {
+            return false;
+        }
+
+        return searchRec(node, word, 0);
+    }
+
+    private static boolean searchRec(Node node, String word, int pos) {
+        if (pos == word.length()) {
+            return node.isEndWord();
+        }
+
+        char letra = word.charAt(pos);
+        int indice = Character.toUpperCase(letra) - 'A';
+
+        if (indice < 0 || indice >= node.getChildren().length) {
+            return false;
+        }
+
+        Node hijo = node.getChildren()[indice];
+        if (hijo == null || hijo.getValue() != letra) {
+            return false;
+        }
+
+        return searchRec(hijo, word, pos + 1);
     }
 
     public static boolean startsWith(Node node, String prefix) {
@@ -112,22 +162,87 @@ public class Trie implements TNPrint {
         return startsWithRec(child, prefix, pos + 1);
     }
 
+    public int countCadena(String cadena) {
+        if (cadena == null || cadena.isEmpty()) {
+            return 0;
+        }
+
+        return countCadena(root, cadena);
+    }
+
+    private int countCadena(Node node, String cadena) {
+        int total = 0;
+
+        if (startsWith(node, cadena)) {
+            total++;
+        }
+
+        for (Node hijo : node.getChildren()) {
+            if (hijo != null) {
+                total += countCadena(hijo, cadena);
+            }
+        }
+
+        return total;
+    }
+
+    public static boolean deletePalabra(Node node, String palabra){
+        return deletePalabraAux(node, palabra,0,getPalabras(node)
+                ,getPalabras(node).size() );
+    }
+
+    public static boolean deletePalabraAux(Node node, String palabra,
+                                           int pos,List<String> lasPalabras,
+                                           int original){
+        if (node == null) return false;
+
+        if (palabra.length() == pos){
+            if (node.isEndWord()) return true;
+        }
+
+        for (Node child : node.getChildren()) {
+            if (searchRec(node,palabra)){
+                if (!node.isLeaf())
+                    lasPalabras.remove(palabra);
+            }
+            if (lasPalabras.size() < original) return true;
+        }
+        return false;
+    }
+
     public static void main(String[] args) {
-        Trie t = new Trie();
-        t.add("DEDO");
-        t.add("DEBER");
-        t.add("DEBAJO");
-        t.add("YA");
-        t.add("YATE");
+//        Trie t = new Trie();
+//        t.add("DEDO");
+//        t.add("DEBER");
+//        t.add("DEBAJO");
+//        t.add("YA");
+//        t.add("YATE");
         //System.out.println("");
-        TNPrintUtil.print(t);
+//        TNPrintUtil.print(t);
 
         //tareas
-        System.out.println(" ------------------------------ ");
-        System.out.println(getPalabras(t.getRoot()));
-        System.out.println(search(t.root,"DEBAJO"));
-        System.out.println(search(t.root,"DE"));
-        System.out.println(startsWith(t.root,"DE"));
-        System.out.println(startsWith(t.root,"DEX"));
+//        System.out.println(" ------------------------------ ");
+//        System.out.println(getPalabras(t.getRoot()));
+//        System.out.println(search(t.root,"DEBAJO"));
+//        System.out.println(search(t.root,"DE"));
+//        System.out.println(startsWith(t.root,"DE"));
+//        System.out.println(startsWith(t.root,"DEX"));
+//
+//        Trie ejemplo = new Trie();
+//        ejemplo.add("ARADO");
+//        ejemplo.add("MALA");
+//        ejemplo.add("MARA");
+//        ejemplo.add("PARARA");
+//        TNPrintUtil.print(ejemplo);
+//        System.out.println(ejemplo.countCadena("ARA")); // 4
+
+        Trie practica = new Trie();
+        practica.add("DE");
+        practica.add("DEL");
+        practica.add("DEDO");
+        practica.add("DOS");
+        practica.add("OLA");
+        TNPrintUtil.print(practica);
+
     }
 }

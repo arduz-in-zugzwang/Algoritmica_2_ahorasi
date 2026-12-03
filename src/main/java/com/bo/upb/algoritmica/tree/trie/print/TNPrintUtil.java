@@ -38,8 +38,9 @@ public class TNPrintUtil {
 
         for (int i = 0; i < dataLevels.length; i++) {
             //System.out.println("level " + i + ": " + dataLevels[i]);
-            if (i > 0)
+            if (i > 0) {
                 System.out.println(edgesLevels[i]);
+            }
             System.out.println(dataLevels[i]);
         }
     }
