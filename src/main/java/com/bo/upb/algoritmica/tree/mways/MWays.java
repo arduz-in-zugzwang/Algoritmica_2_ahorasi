@@ -144,6 +144,20 @@ public class MWays {
                 .mapToInt(v -> v.intValue()).max().orElse(Integer.MIN_VALUE);
     }
 
+    public int sum(Node node) {
+        if (node == null)
+            return 0;
+        int sum = Arrays.stream(node.getValues())
+                .filter(v -> v != null)
+                .mapToInt(v -> v.intValue()).sum();
+        if (node.isLeaf())
+            return sum;
+
+        for (Node way : node.getWays()) {
+            sum += sum(way);
+        }
+        return sum;
+    }
 
     public static boolean contiene(Node node, int value) {
         for (int i = 0; i < node.getValues().length; i++) {
@@ -176,11 +190,28 @@ public class MWays {
     }
 
     //recursivo
-    public static int getLevel(Node node){
+    public static int getLevelRec(Node node, int valueABuscar, int level) {
+        if (node == null) return -1;
+
         for (int i = 0; i < m-1; i++) {
-            int valor= node.getValue(i);
+            if (node.getValue(i) != null) {
+                if (node.getValue(i) == valueABuscar)
+                    return level;
+            }
         }
-        return 0;
+
+        for (int i = 0; i < m; i++) {
+            int result = getLevelRec(node.getWay(i), valueABuscar, level+1);
+
+            if (result != -1)
+                return result;
+        }
+
+        return -1;
+    }
+
+    public static int getLevel(Node node, int valueABuscar) {
+        return getLevelRec(node, valueABuscar, 0);
     }
 
     public static int cantMultiplicar(int n, int m){
@@ -262,6 +293,10 @@ public class MWays {
         System.out.println(getValuesByLevel(t.root.getWay(0), 1)); // nivel 1 relativo a ese hijo
         System.out.println("Cosas aparte");
         System.out.println(countFullNodes(t.root));
+        System.out.println(getLevel(t.root, 40));
+        System.out.println(getLevel(t.root, 10));
+        System.out.println(getLevel(t.root, 15));
+        System.out.println(getLevel(t.root, 100));
 //        System.out.println(getChild(t.root));
 //        System.out.println(Arrays.toString(t.root.getChildrenToPrint().toArray()));
     }

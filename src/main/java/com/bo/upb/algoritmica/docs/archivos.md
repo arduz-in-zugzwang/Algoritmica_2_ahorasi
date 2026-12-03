@@ -1,3 +1,12 @@
+Vos le das al programa una hoja con instrucciones y él la convierte en un dibujo. Esa hoja es tu archivo .txt.
+1. Abrís la ventana. Aparece el grafo de ejemplo porque el programa ya trae sus nombres, posiciones y conexiones. Ese dibujo es lo primero que ves mientras elegís tu archivo.
+2. Elegís tu TXT. Entrás a Archivos → Cargar Grafo, seleccionás grafo-chico.txt y pulsás Abrir. El programa lee justo el archivo que elegiste.
+3. El programa lee dónde va cada cuadrito. La primera línea dice los nombres y sus posiciones. Por ejemplo, 1:90:120 significa que el cuadrito 1 va a 90 hacia la derecha y 120 hacia abajo, contando desde la esquina superior izquierda del dibujo.
+4. Lee las flechas. Cada línea siguiente dice desde dónde sale una flecha y adónde llega. 2 -> 1 dibuja una flecha del 2 al 1. Si el archivo trae los dos sentidos, el programa muestra una sola línea con una punta en cada extremo. Si ambos sentidos tienen el mismo peso, escribe ese número una sola vez.
+5. Cambia lo que ves. Tu grafo reemplaza al anterior en la ventana. Abajo, en la consola de IntelliJ, aparece el nombre del archivo y la lista de sus conexiones, para que puedas revisar qué leyó.
+   Si movés un cuadrito con el mouse y usás Guardar Grafo, el programa escribe sus nuevas posiciones y las conexiones en docs/grafoA1.txt. Si preferís escribir otro grafo a mano, guardalo como otro TXT y volvé a elegirlo desde Cargar Grafo. No tenés que cambiar el código cada vez.
+
+
 ##FileUtilsMy
 El flujo al abrir un TXT es FileUtilsMy lee las líneas → MainForm interpreta los datos → GraphLA guarda las conexiones → GraficadorPnl las dibuja.
 FileUtilsMy.java · Lee y escribe archivos

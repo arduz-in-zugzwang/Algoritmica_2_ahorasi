@@ -591,6 +591,59 @@ public class GraphLA {
         return false;
     }
 
+    public static boolean asignarPesos(String v1){
+        Vertice ejercicio= getVertice(v1);
+        desmarcarTodosAristas();
+        return circuitoRecPeso(ejercicio,ejercicio,0,cantAristas(),0);
+    }
+
+    private static boolean circuitoRecPeso(Vertice actual, Vertice inicio, int usadas, int total,int peso) {
+        if (actual == inicio && usadas == total) return true;
+
+        for (Arista arista : actual.getAristas()) {
+            if (!arista.isMarcado()) {
+                arista.setPeso((double) peso+1);
+                arista.setMarcado(true);
+                boolean recorrer= circuitoRecPeso(arista.getDestino(),inicio,usadas+1,total,peso+1);
+                if (recorrer) {
+                    return true;
+                } else {
+//                    peso=0;
+                    arista.setPeso((double) peso);
+                    arista.setMarcado(false);
+                }
+            }
+        }
+        return false;
+    }
+
+//    public static Vertice asignarPesos(){
+//        desmarcarTodos();
+//        desmarcarTodosAristas();
+//
+//        Vertice initial = vertices.get(1);
+//        initial.setMarcado(true);
+//        for (int i = 0; i < vertices.size() - 1; i++) {
+//            Arista arista = getAristaMenorPeso();
+//            arista.setMarcado(true);
+//            arista.getDestino().setMarcado(true);
+//        }
+//        return initial;
+//    }
+
+//    public static NarioTree<String> getPesos(Vertice inicial){
+////        inicial= prim();
+//        NarioTree<String> nuevo = new NarioTree<>();
+//        for (Vertice vertex : vertices) {
+//            for (Arista arista : vertex.getAristas()) {
+////                if (arista.isMarcado())
+//                vertex = asignarPesos();
+//                nuevo.putChildren(vertex.getValue());
+//            }
+//        }
+//        return nuevo;
+//    }
+
     public void marcarAristasBI(String origen, String destino) {
         Vertice vOrigen = getVertice(origen);
         Vertice vDestino = getVertice(destino);
@@ -751,9 +804,22 @@ public class GraphLA {
 //        g1.addAristas("4", "3", "6");
 //        g1.addAristas("5", "4");
 //        g1.addAristas("6", "3", "5");
-//        System.out.println(g1);
-//
+        //participacion
+        GraphLA g1 = new GraphLA("A", "B", "C", "D", "E", "F");
+        g1.addAristas("A","B","C");
+        g1.addAristas("B","C");
+        g1.addAristas("C", "D","F");
+        g1.addAristas("D","A","E");
+        g1.addAristas("E","F");
+        g1.addAristas("F","A","D");
+
+
+        System.out.println(g1);
+
 //        System.out.println(existeCircuitoCompletoMasc("1"));
+        System.out.println(existeCircuitoCompletoMasc("A"));
+        System.out.println(asignarPesos("A"));
+        System.out.println(g1);
 
 //        //2
 //        GraphLA g2 = new GraphLA("A", "B", "C", "D", "E", "F", "G", "H");
@@ -802,31 +868,31 @@ public class GraphLA {
 //        System.out.println(g);
 
 //        g = new GraphLA();
-        g= new GraphLA("A", "B", "C", "D", "E", "F", "G", "H");
-
-        g.addAristasPesos("A", "B|8", "C|5", "D|9");
-        g.addAristasPesos("B", "E|9");
-        g.addAristasPesos("C", "B|3", "F|0");
-        g.addAristasPesos("D", "C|6", "G|2");
-        g.addAristasPesos("E", "F|3", "H|4");
-        g.addAristasPesos("F", "H|6");
-        g.addAristasPesos("G", "F|2", "H|9");
+//        g= new GraphLA("A", "B", "C", "D", "E", "F", "G", "H");
+//
+//        g.addAristasPesos("A", "B|8", "C|5", "D|9");
+//        g.addAristasPesos("B", "E|9");
+//        g.addAristasPesos("C", "B|3", "F|0");
+//        g.addAristasPesos("D", "C|6", "G|2");
+//        g.addAristasPesos("E", "F|3", "H|4");
+//        g.addAristasPesos("F", "H|6");
+//        g.addAristasPesos("G", "F|2", "H|9");
 
 //        g.print();
-        System.out.println(g);
+//        System.out.println(g);
 
         // Como Arista no guarda el origen, lo vamos siguiendo para imprimir
-        List<Arista> camino = g.getShortWay("A", "H");
-        if (camino == null) {
-            System.out.println("No hay camino");
-        } else {
-            String actual = "A";
-            for (Arista a : camino) {
-                String destino = a.getDestino().getValue();
-                System.out.println(actual + " -> " + destino + " | " + a.getPeso());
-                actual = destino;
-            }
-        }
+//        List<Arista> camino = g.getShortWay("A", "H");
+//        if (camino == null) {
+//            System.out.println("No hay camino");
+//        } else {
+//            String actual = "A";
+//            for (Arista a : camino) {
+//                String destino = a.getDestino().getValue();
+//                System.out.println(actual + " -> " + destino + " | " + a.getPeso());
+//                actual = destino;
+//            }
+//        }
 
 //        System.out.println(prim().getValue());
 //        System.out.println(Arrays.toString(new NarioTree[]{getArbolPrim(g.getVertice("A"))}));

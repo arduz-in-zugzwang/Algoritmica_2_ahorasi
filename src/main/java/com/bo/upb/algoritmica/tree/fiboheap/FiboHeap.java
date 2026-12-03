@@ -112,6 +112,8 @@ public class FiboHeap {
     }
 
     private NarioTree fusion(NarioTree t1, NarioTree t2) {
+        //no se usa set children porque eso reemplaza totalmente a los child
+        //moraleja: set reemplaza, get.add añade
         if (t1.getRoot().getValue() < t2.getRoot().getValue()) {
             t1.getRoot().getChildren().add(t2.getRoot());
             t1.setDegree(t1.getDegree() + 1);

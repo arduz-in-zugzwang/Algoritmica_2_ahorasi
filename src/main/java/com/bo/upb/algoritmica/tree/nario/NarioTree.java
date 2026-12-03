@@ -19,6 +19,7 @@ public class NarioTree {
     private Node root;
 
     @Getter
+    @Setter
     private int size; // cantidad de nodos
 
     @Getter @Setter
