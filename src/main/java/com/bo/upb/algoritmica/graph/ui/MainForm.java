@@ -17,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 
 /**
@@ -213,6 +214,8 @@ public class MainForm extends JFrame implements IEventosGraficador {
         aristas.forEach((origen, salientes) -> salientes.forEach((destino, peso) ->
                 graphLA.addAristas(origen, peso == null ? destino : destino + "|" + peso)));
         showGraphx(graphLA, posiciones);
+        System.out.println("Grafo cargado desde " + file.getName());
+        System.out.print(graphLA);
     }
 
     private GraphLA createGraphDefault(){
@@ -224,7 +227,6 @@ public class MainForm extends JFrame implements IEventosGraficador {
         g.addAristasBI("D", "E|3", "F|6", "G|5");
         g.addAristasBI("E", "F|5", "G|9");
         g.prim();
-        System.out.println(g);
         return g;
     }
 
@@ -254,7 +256,18 @@ public class MainForm extends JFrame implements IEventosGraficador {
         conexiones.forEach((origen, salientes) -> salientes.forEach((destino, peso) -> {
             Map<String, Double> inversas = conexiones.get(destino);
             boolean reciproca = !origen.equals(destino) && inversas.containsKey(origen);
-            graficadorPnl.addEdge(origen, destino, peso, reciproca);
+            if (!reciproca) {
+                graficadorPnl.addEdge(origen, destino, peso, false);
+            } else if (origen.compareTo(destino) < 0) {
+                Double pesoInverso = inversas.get(origen);
+                String etiqueta = peso == null ? "" : peso.toString();
+                if (!Objects.equals(peso, pesoInverso)) {
+                    etiqueta = origen + " → " + destino + ": " + (peso == null ? "sin peso" : peso)
+                            + " / " + destino + " → " + origen + ": "
+                            + (pesoInverso == null ? "sin peso" : pesoInverso);
+                }
+                graficadorPnl.dibujarArista(origen, destino, etiqueta, true);
+            }
         }));
     }
 

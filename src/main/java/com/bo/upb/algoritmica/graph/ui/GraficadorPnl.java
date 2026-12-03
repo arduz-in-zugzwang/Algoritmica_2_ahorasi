@@ -1,10 +1,8 @@
 package com.bo.upb.algoritmica.graph.ui;
 
 import com.mxgraph.model.mxCell;
-import com.mxgraph.model.mxGeometry;
 import com.mxgraph.swing.mxGraphComponent;
 import com.mxgraph.util.mxConstants;
-import com.mxgraph.util.mxPoint;
 import com.mxgraph.view.mxGraph;
 
 import javax.swing.*;
@@ -19,6 +17,8 @@ import java.awt.event.MouseWheelEvent;
  * @author marcos
  */
 public class GraficadorPnl extends JPanel {
+
+    private static final String ESTILO_BIDIRECCIONAL = "startArrow=classic;endArrow=classic";
 
     protected static mxGraph graph = new mxGraph();
     private mxGraphComponent graphComponent;
@@ -170,7 +170,10 @@ public class GraficadorPnl extends JPanel {
                 String vOrigen = (String) component.getSource().getValue();
                 String vDestino = (String) component.getTarget().getValue();
                 System.out.println("arista: " + vOrigen + " -> " + vDestino);
-                if (vOrigen.equals(vertexNameA) && vDestino.equalsIgnoreCase(vertexNameB)) {
+                boolean directo = vOrigen.equals(vertexNameA) && vDestino.equalsIgnoreCase(vertexNameB);
+                boolean inverso = ESTILO_BIDIRECCIONAL.equals(component.getStyle())
+                        && vDestino.equals(vertexNameA) && vOrigen.equalsIgnoreCase(vertexNameB);
+                if (directo || inverso) {
                     return component;
                 }
             }
@@ -196,8 +199,12 @@ public class GraficadorPnl extends JPanel {
     }
 
     public void addEdge(String vertexNameA, String vertexNameB, Double peso, boolean reciproca) {
-        mxCell vertexA = getVertex(vertexNameA);
-        mxCell vertexB = getVertex(vertexNameB);
+        dibujarArista(vertexNameA, vertexNameB, peso == null ? "" : peso.toString(), reciproca);
+    }
+
+    void dibujarArista(String origen, String destino, String etiqueta, boolean bidireccional) {
+        mxCell vertexA = getVertex(origen);
+        mxCell vertexB = getVertex(destino);
         if (vertexA == null || vertexB == null) {
             System.err.println("Uno de los vertex no fue encontrado");
             return;
@@ -205,24 +212,8 @@ public class GraficadorPnl extends JPanel {
 
         graph.getModel().beginUpdate();
         try {
-            Object arista = graph.insertEdge(graph.getDefaultParent(), null,
-                    peso == null ? "" : peso.toString(), vertexA, vertexB,
-                    reciproca ? "noEdgeStyle=1" : null);
-            if (reciproca) {
-                mxGeometry a = vertexA.getGeometry();
-                mxGeometry b = vertexB.getGeometry();
-                double dx = b.getCenterX() - a.getCenterX();
-                double dy = b.getCenterY() - a.getCenterY();
-                double distancia = Math.hypot(dx, dy);
-                if (distancia > 0) {
-                    // Cada sentido se desvía hacia un lado distinto.
-                    mxPoint punto = new mxPoint(a.getCenterX() + dx / 2 - 18 * dy / distancia,
-                            a.getCenterY() + dy / 2 + 18 * dx / distancia);
-                    mxGeometry geometria = (mxGeometry) graph.getModel().getGeometry(arista).clone();
-                    geometria.setPoints(java.util.Collections.singletonList(punto));
-                    graph.getModel().setGeometry(arista, geometria);
-                }
-            }
+            graph.insertEdge(graph.getDefaultParent(), null, etiqueta, vertexA, vertexB,
+                    bidireccional ? ESTILO_BIDIRECCIONAL : null);
         } finally {
             graph.getModel().endUpdate();
         }
