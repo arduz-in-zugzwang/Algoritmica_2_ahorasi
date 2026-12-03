@@ -1,7 +1,6 @@
 package com.bo.upb.algoritmica.graph.la;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -11,10 +10,10 @@ import java.util.regex.Pattern;
  * @author Marcos Quispe
  * @since 1.0
  */
-public class GraphLA {
+public class GraphLAalgo1 {
 
     private List<Vertice> vertices;
-    public GraphLA(){
+    public GraphLAalgo1(){
         vertices=new ArrayList<>();
 
         // vertices                     Lista de vertices
@@ -573,45 +572,45 @@ public class GraphLA {
         return count;
     }
 
-    private Vertice getVerticeMenorPesoAcumulado() {
-        Vertice vmin = null;
-        for (Vertice v : vertices) {
-            if (!v.isMarcado() && v.getDijksPesoAcumulado() != null) {
-                if (vmin == null || v.getDijksPesoAcumulado() < vmin.getDijksPesoAcumulado())
-                    vmin = v;
-            }
-        }
-        return vmin;
-    }
-
-    public void dijkstra(String valueOrigen) {
-        Vertice v = getVertice(valueOrigen);
-        if (v == null) return;
-        v.setDataDijkstra(0d, null, 0);
-        while (v != null) {
-            for (Arista arista : v.getAristas()) {
-                if (arista.getDestino().isMarcado())
-                    continue;
-                Double newPa = v.getDijksPesoAcumulado() + arista.getPeso();
-                if (arista.getDestino().getDijksPesoAcumulado() == null
-                        || newPa < arista.getDestino().getDijksPesoAcumulado()) {
-                    arista.getDestino().setDataDijkstra(newPa, v, v.getLongitud() + 1);
-                }
-            }
-            v.setMarcado(true);
-            v = getVerticeMenorPesoAcumulado();
-        }
-    }
-
-    private void printValoresDijkstra() {
-        for (Vertice v : vertices) {
-            Vertice ant = v.getDijksAntecesor();
-            System.out.printf("{%s}: %s, %s, %s", v.getValue()
-                    , v.getDijksPesoAcumulado(), (ant == null ? "-" : ant.getValue())
-                    , v.getLongitud());
-            System.out.println();
-        }
-    }
+//    private Vertice getVerticeMenorPesoAcumulado() {
+//        Vertice vmin = null;
+//        for (Vertice v : vertices) {
+//            if (!v.isMarcado() && v.getDijksPesoAcumulado() != null) {
+//                if (vmin == null || v.getDijksPesoAcumulado() < vmin.getDijksPesoAcumulado())
+//                    vmin = v;
+//            }
+//        }
+//        return vmin;
+//    }
+//
+//    public void dijkstra(String valueOrigen) {
+//        Vertice v = getVertice(valueOrigen);
+//        if (v == null) return;
+//        v.setDataDijkstra(0d, null, 0);
+//        while (v != null) {
+//            for (Arista arista : v.getAristas()) {
+//                if (arista.getDestino().isMarcado())
+//                    continue;
+//                Double newPa = v.getDijksPesoAcumulado() + arista.getPeso();
+//                if (arista.getDestino().getDijksPesoAcumulado() == null
+//                        || newPa < arista.getDestino().getDijksPesoAcumulado()) {
+//                    arista.getDestino().setDataDijkstra(newPa, v, v.getLongitud() + 1);
+//                }
+//            }
+//            v.setMarcado(true);
+//            v = getVerticeMenorPesoAcumulado();
+//        }
+//    }
+//
+//    private void printValoresDijkstra() {
+//        for (Vertice v : vertices) {
+//            Vertice ant = v.getDijksAntecesor();
+//            System.out.printf("{%s}: %s, %s, %s", v.getValue()
+//                    , v.getDijksPesoAcumulado(), (ant == null ? "-" : ant.getValue())
+//                    , v.getLongitud());
+//            System.out.println();
+//        }
+//    }
 
     public void print() {
         for (Vertice vertice : vertices) {
@@ -716,7 +715,7 @@ public class GraphLA {
         }
     }
         public static void main(String[] args) {
-            GraphLA g= new GraphLA();
+            GraphLAalgo1 g= new GraphLAalgo1();
 //            g.addVertices("A","B","C","D","E");
 //            g.addAristas("A","B","C");
 //            g.addAristas("B","A");
@@ -849,7 +848,7 @@ public class GraphLA {
             g.print1();
 
 //// Caso 3
-            g = new GraphLA();
+            g = new GraphLAalgo1();
 //            g.addVertices("A", "B", "C", "D");
 //            g.addAristas("A", "B", "C");
 //            g.addAristas("B", "B", "C");

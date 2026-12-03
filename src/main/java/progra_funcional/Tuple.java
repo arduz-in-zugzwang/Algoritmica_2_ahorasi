@@ -1,4 +1,13 @@
 package progra_funcional;
 
-public class Tuple {
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class Tuple <K, V>{
+    private K key;
+    private V value;
 }

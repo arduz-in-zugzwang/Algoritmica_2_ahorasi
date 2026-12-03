@@ -1,4 +1,4 @@
-package com.bo.wiki.stream;
+package progra_funcional;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

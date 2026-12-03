@@ -16,9 +16,16 @@ public class Arista {
     private Vertice destino;
 
     private Double peso;
+    private Double pesoAux; //copia del peso original
+
+    private boolean marcado;
 
     public Arista(Vertice destino, Double peso) {
         this.destino = destino;
         this.peso = peso;
+    }
+
+    public boolean esBucle(Vertice origen) {
+        return origen == destino;
     }
 }

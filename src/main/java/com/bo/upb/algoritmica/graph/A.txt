@@ -1,0 +1,28 @@
+Un poco de teoria
+bucle: una arista apunta al mismo vertice de donde sale
+Bidireccional: la arista es de 2 sentidos
+unidireccional: la arista apunta a una sola direccion
+para no pasar por el mismo vertice cuando es bi
+a.setMarcado(true);
+
+        for (Arista arista : a.getAristas()) {  ----------> iterar aristas
+            if (arista.isMarcado() && arista.getDestino()!=b) {
+            }
+
+        for (Vertice vertex : vertices)   -----------> iterar vertices
+
+showgraph clave
+las posiciones x y y estan rando, pero como se lee el archivo ahi recien se crean las posiciones donde deberian
+todo depende del archivo en el que estoy leyend
+guardar ya salva las coordenadas
+tarea: dado el archivo agarrar las coordenadas
+saber usar td :(
+----
+FileUtil
+readContentFile(ruta)	Lee el TXT en UTF-8 y devuelve una lista de líneas. Omite las líneas vacías. Usa Apache Commons IO.
+writeContentFile(ruta, texto)	Escribe el texto en la ruta indicada. Si ocurre un error, lo imprime en consola.
+main()	Es una prueba aparte. Lee grafo-datos.txt, imprime su contenido, agrega linea x y
+             escribe el resultado en grafo-datos2.txt. De ahí sale esa línea extra.
+-------
+GraficadorPnl
+limpiarGrafo()	Quita del panel los vértices y aristas del dibujo anterior al cargar otro archivo.

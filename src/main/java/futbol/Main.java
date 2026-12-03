@@ -16,5 +16,11 @@ public class Main {
             String arbitro = (p.getArbitroPrincipal() != null) ? p.getArbitroPrincipal().getApellido() : "POR CONFIRMAR";
             System.out.println("Partido: " + p.getEquipoLocal().getNombre() + " vs " + p.getEquipoVisitante().getNombre() + " | Árbitro: " + arbitro);
         });
+        //tabla de posiciones
+        //foreach para el resultado
+        //nombre equipo | partidosjugados| partidosganados | goles a favor
+
+        //tabla de goleadores
+        //nombrejugador | cantidadgoles | nombreequipo
     }
 }

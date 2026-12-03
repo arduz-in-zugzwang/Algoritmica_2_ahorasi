@@ -1,0 +1,138 @@
+package com.bo.upb.algoritmica.tree.fiboheap;
+
+import com.bo.upb.algoritmica.tree.nario.NarioTree;
+import com.bo.upb.algoritmica.tree.nario.Node;
+import com.bo.upb.algoritmica.tree.trie.print.TNPrint;
+import com.bo.upb.algoritmica.tree.trie.print.TNPrintUtil;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+public class FiboHeap {
+    @Getter
+    private static List<NarioTree> trees = new ArrayList<>();
+    @Setter @Getter
+    private static NarioTree min; //puntero
+
+    public void insert(int value){
+        NarioTree t = new NarioTree(value); //crear arbol n-ario
+        t.setDegree(0);
+        trees.add(0,t); //insertar el valor que me pide para la raiz
+
+        if (min==null || value< min.getRoot().getValue()){
+            min=t;
+        }
+
+    }
+
+    public static FiboHeap createDefaultTest() {
+        FiboHeap f = new FiboHeap();
+
+        NarioTree t;
+
+        t = new NarioTree(15);
+        t.setDegree(0);
+        f.getTrees().add(t);
+
+        t = new NarioTree(27);
+        t.putChildren(27, 35, 88, 42);
+        t.putChildren(42, 70, 67);
+        t.setDegree(2);
+        f.getTrees().add(t);
+
+        t = new NarioTree(33);
+        t.putChildren(33, 45);
+        t.setDegree(1);
+        f.getTrees().add(t);
+
+        t = new NarioTree(13);
+        t.putChildren(13, 22, 46);
+        t.putChildren(46, 52);
+        t.setDegree(2);
+        f.getTrees().add(t);
+        f.setMin(t);
+
+        t = new NarioTree(18);
+        t.putChildren(18, 76);
+        t.setDegree(1);
+        f.getTrees().add(t);
+
+        return f;
+    }
+
+    public int extractMin(){
+        int valueResult = min.getRoot().getValue();
+
+        //los hijos
+        for (Node child : min.getRoot().getChildren()) {
+            NarioTree t= new NarioTree(child);
+            t.setDegree(t.depth(t.getRoot())-1);
+            trees.add(t);
+        }
+
+        trees.remove(min);
+        min= null; //se elimina la posicion donde estaba en la lista
+
+        NarioTree[] arrayAux= cleanUp();
+        trees.clear();
+        trees.addAll(Arrays.stream(arrayAux)
+                .filter(t -> t != null).toList());
+
+        //actualizar el puntero al valor minimo
+        return valueResult;
+    }
+
+    private static NarioTree[] cleanUp(){ //los arboles como tal los va a reeestructurar por eso no necesitamos parametros
+        int maxDegree=trees.stream()
+                .mapToInt(NarioTree::getDegree).max().orElse(0);
+        NarioTree[] arrayAux= new NarioTree[maxDegree*3];
+
+        for (NarioTree t : trees) {
+            if (arrayAux[t.getDegree()] != null){
+                arrayAux[t.getDegree()] =t;
+            } else {
+                do {
+                    NarioTree t2= arrayAux[t.getDegree()]; //arbol del arreglo
+                    //fusion
+                    t= fusion(t2,t); //t actualizado con el degree
+                    arrayAux[t.getDegree()-1] = t2;
+                } while (arrayAux[t.getDegree()] != null);
+                arrayAux[t.getDegree()] =t;
+            }
+        }
+
+        return arrayAux;
+    }
+
+    private static NarioTree fusion(NarioTree t1, NarioTree t2){
+        if (t1.getRoot().getValue() < t2.getRoot().getValue()){
+            t1.getRoot().getChildren().add(t2.getRoot());
+            //no se usa set children porque eso reemplaza totalmente a los child
+            //moraleja: set reemplaza, get.add añade
+            t1.setDegree(t1.getDegree()+1);
+            t1.setDegree(t1.getSize() + t2.getSize());
+            return t1;
+        } else {
+            t2.getRoot().getChildren().add(t1.getRoot());
+            t2.setDegree(t1.getDegree()+1);
+            t2.setDegree(t1.getSize() + t2.getSize());
+            return t2;
+        }
+    }
+
+    public static void main(String[] args) {
+        FiboHeap f = FiboHeap.createDefaultTest();
+        System.out.println();
+        System.out.println("min: " + f.extractMin());
+        for (NarioTree t : f.getTrees()) {
+            TNPrintUtil.print(t.getRoot());
+        }
+//        for (int i = 0; i < 11; i++) {
+//            f.insert(i*10);
+//        }
+        System.out.println();
+    }
+}

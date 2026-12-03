@@ -4,6 +4,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * DatosPrueba
@@ -55,17 +60,17 @@ public class DatosPrueba {
                 Arrays.asList(alisson, vinicius, rodrygo), Arrays.asList(martinez, messi, alvarez),
                 Arrays.asList(new Gol(4, vinicius, 12, false), new Gol(5, rodrygo, 44, false), new Gol(6, messi, 70, false)),
                 Collections.singletonList(new Tarjeta(2, martinez, 65, TipoTarjeta.AMARILLA)), true);
-
+/// ////////////////////////
         // 3. Uruguay 1 - 0 Brasil (Nulo: autor = null en autogol)
         Partido p3 = new Partido(503, uruguay, brasil, sampaio, LocalDateTime.of(2026, 6, 10, 19, 0),
                 Arrays.asList(mele, valverde, nunez), Arrays.asList(alisson, vinicius, rodrygo),
-                Collections.singletonList(new Gol(7, null, 30, true)),
+                Collections.singletonList(new Gol(7, messi, 30, true)),
                 Arrays.asList(new Tarjeta(3, valverde, 22, TipoTarjeta.AMARILLA), new Tarjeta(4, vinicius, 88, TipoTarjeta.ROJA)), true);
-
+/// //////////////////////
         // 4. Uruguay 1 - 1 Argentina
         Partido p4 = new Partido(504, uruguay, argentina, sampaio, LocalDateTime.of(2026, 6, 15, 18, 0),
                 Arrays.asList(mele, valverde, nunez), Arrays.asList(martinez, messi, alvarez),
-                Arrays.asList(new Gol(8, alvarez, 15, false), new Gol(9, nunez, 50, false)),
+                Arrays.asList(new Gol(8, alvarez, 15, true), new Gol(9, nunez, 50, false)),
                 Collections.singletonList(new Tarjeta(5, nunez, 75, TipoTarjeta.AMARILLA)), true);
 
         // 5. Argentina 2 - 1 Brasil
@@ -102,5 +107,186 @@ public class DatosPrueba {
                 Arrays.asList(argentina, uruguay, brasil),
                 Arrays.asList(p1, p2, p3, p4, p5, p6, p7, p8, p9));
         return copaSudamericana;
+
+        //plantilla es lista de jugadores
+        ///nombrejugador | cantidadgoles | nombreequipo
+    }
+
+    private static long golesDelEquipo(Partido p, Equipo equipo) {
+        boolean esLocal = p.getEquipoLocal().equals(equipo);
+        List<Jugador> miAlineacion = esLocal ? p.getAlineacionLocal() : p.getAlineacionVisitante();
+        List<Jugador> alineacionRival = esLocal ? p.getAlineacionVisitante() : p.getAlineacionLocal();
+
+        return p.getGoles().stream()
+                .filter(g -> g.getAutor() != null) // descarta el autogol sin autor
+                .filter(g -> Boolean.TRUE.equals(g.getEsAutogol())
+                        ? alineacionRival.contains(g.getAutor())   // autogol del rival = a mi favor
+                        : miAlineacion.contains(g.getAutor()))     // gol normal de los míos
+                .count();
+    }
+
+    private static boolean haGanado(Partido p, Equipo equipo) {
+        long golesLocal = golesDelEquipo(p, p.getEquipoLocal());
+        long golesVisitante = golesDelEquipo(p, p.getEquipoVisitante());
+        return p.getEquipoLocal().equals(equipo)
+                ? golesLocal > golesVisitante
+                : golesVisitante > golesLocal;
+    }
+
+//    System.out.println("Examen -----");
+//    List<String> nombreGoleadores= torneo.getPartidos().stream()
+//            .flatMap(x->x.getGoles().stream().filter(y-> y.getAutor()!=null)).map(x->x.getAutor().getNombre()).toList();
+//        System.out.println(nombreGoleadores);
+//
+//    Map<String, Long>  agruparGoleadores=nombreGoleadores.stream()
+//            .collect(Collectors.groupingBy(x->x,Collectors.counting()));
+//
+//        agruparGoleadores.entrySet()
+//                .stream()
+//                .sorted(Map.Entry.<String,Long>comparingByValue().reversed())
+//            .forEach(entrada ->{
+//        String nombre= entrada.getKey();
+//        Long goles= entrada.getValue();
+//
+//        String nombreEquipo= torneo.getEquipos().stream().filter(equipo -> equipo.getPlantilla().stream().anyMatch(jugador->jugador.getNombre().equalsIgnoreCase(nombre))).map(equipo -> equipo.getNombre()).findFirst().orElse("Nada");
+//        System.out.println(nombre + " | " + goles+ " | "+ nombreEquipo );
+//
+//
+//    }
+//                );
+
+    private static List<String> rachaUltimosTres(String nombreEquipo) {
+        Torneo copaSudamericana = getTorneoPrueba();
+        Equipo equipo= copaSudamericana.getEquipos().stream()
+                .filter(e -> e.getNombre().equals(nombreEquipo)).findFirst().orElse(null);
+
+        if (equipo==null) {
+            return Collections.emptyList();
+        }
+        return copaSudamericana.getPartidos().stream()
+                .filter(p -> p.getEquipoLocal().equals(equipo)
+                        || p.getEquipoVisitante().equals(equipo))
+                .filter(p->p.getJugado())
+                .limit(3)
+                .map(p -> {
+                    long golesEquipo= p.getGoles().stream()
+                            .filter(g -> g.getAutor() != null)
+                            .filter(g -> {
+                                return p.getEquipoLocal().equals(equipo) ?
+                                        equipo.getPlantilla().stream()
+                                        .anyMatch(j -> j.equals(g.getAutor())):
+                                        equipo.getPlantilla().stream()
+                                        .anyMatch(j -> j.equals(g.getAutor()));
+                            }).count();
+                    Equipo rival= p.getEquipoLocal().equals(equipo) ?
+                            p.getEquipoVisitante():p.getEquipoLocal();
+                    long golesRival= p.getGoles().stream()
+                            .filter(g -> g.getAutor() != null )
+                            .filter(g -> rival.getPlantilla().stream()
+                                    .anyMatch(j -> j.equals(g.getAutor()))).count();
+
+                    if (golesEquipo > golesRival){
+                        return "V";
+                    } else if (golesEquipo == golesRival) {
+                        return "E";
+                    }else {
+                        return "D";
+                    }
+                }).toList();
+    }
+
+
+    static void main() {
+
+        Torneo copaSudamericana = getTorneoPrueba();
+
+        copaSudamericana.getEquipos().stream()
+                .map(Equipo::getNombre)
+                .forEach(l -> {
+                    System.out.println(l + " "+rachaUltimosTres(l));;
+                });
+//
+////        Stream<Gol> todoslosgoles= copaSudamericana.getPartidos().stream()
+////                .flatMap(i -> i.getGoles().stream());
+////
+////        Stream<Jugador> jugadorescongoles= copaSudamericana.getPartidos().stream()
+////                .flatMap(i -> i.getGoles().stream())
+////                .map(o -> o.getAutor());
+//
+//        Map<String, Long> jugadorygoles = copaSudamericana.getPartidos().stream()
+//                .flatMap(o -> o.getGoles().stream())
+//                .filter(e -> e.getAutor() != null)
+//                .map(u -> u.getAutor())
+//                .collect(Collectors.groupingBy(
+//                        i -> i.getNombre(),
+//                        Collectors.counting()
+//                ));
+//
+//        Map<String, String> jugadoryequipo = copaSudamericana.getEquipos().stream()
+//                .flatMap(o -> o.getPlantilla().stream())
+//                .collect(Collectors.toMap(e -> e.getNombre()
+//                                , o -> o.getNacionalidad()));
+//
+////        System.out.println(jugadoryequipo);
+//        List<String> resultado = jugadoryequipo.entrySet().stream()
+//                .map(entry -> {
+//                    String nombre = entry.getKey();
+//                    String equipo = entry.getValue();
+//                    long goles = jugadorygoles.getOrDefault(nombre, 0L);
+//                    return nombre + " | " + goles + " | " + equipo;
+//                })
+//                .collect(Collectors.toList());
+//
+////        resultado.forEach(System.out::println);
+//        //nombre equipo | partidosjugados| partidosganados | goles a favor
+//        copaSudamericana.getEquipos().stream()
+//                .map(equipo -> {
+//                    List<Partido> jugados = copaSudamericana.getPartidos().stream()
+//                            .filter(p -> Boolean.TRUE.equals(p.getJugado()))
+//                            .filter(p -> p.getEquipoLocal().equals(equipo) || p.getEquipoVisitante().equals(equipo))
+//                            .collect(Collectors.toList());
+//
+//                    long partidosJugados = jugados.size();
+//                    long partidosGanados = jugados.stream().filter(p -> haGanado(p, equipo)).count();
+//                    long golesAFavor = jugados.stream().mapToLong(p -> golesDelEquipo(p, equipo)).sum();
+//
+//                    return equipo.getNombre() + " | " + partidosJugados + " | " + partidosGanados + " | " + golesAFavor;
+//                })
+//                .forEach(System.out::println);
+//
+//        System.out.println("Practicar --------------------------------");
+//
+//        //nombre completo | equipo | goles anotados | tarjetas amarillas | ¿expulsado?
+//        copaSudamericana.getEquipos().stream()
+//                .flatMap(e -> e.getPlantilla().stream())
+//                .forEach(jugador -> {
+//                    String nombreCompleto = jugador.getNombre() + " " + jugador.getApellido();
+//                    String equipo = copaSudamericana.getEquipos().stream()
+//                            .filter(e -> e.getPlantilla().contains(jugador))
+//                            .map(e -> e.getNombre()) .findFirst() .orElse("Error");
+//                    long golesAnotados = jugadorygoles.getOrDefault(nombreCompleto, 0L);
+//                    long tarjetasAmarillas = copaSudamericana.getPartidos().stream()
+//                            .flatMap(p -> p.getTarjetas().stream())
+//                            .filter(t -> t.getSancionado().equals(jugador))
+//                            .filter(t -> t.getTipo() == TipoTarjeta.AMARILLA).count();
+//                    boolean expulsado = copaSudamericana.getPartidos().stream()
+//                            .flatMap(p -> p.getTarjetas().stream())
+//                            .anyMatch(t -> t.getSancionado().equals(jugador) && t.getTipo() == TipoTarjeta.ROJA);
+//                    System.out.println( nombreCompleto + " | " + equipo + " | " + golesAnotados + " | " + tarjetasAmarillas + " | " + expulsado );
+//                });
+        //2. [V,E,D] [V,V,V]
+
+        //nombre equi, obtener una lista de la racha, arreglo de caracteres
+        //3. tabla de equipos y autogoles (cantidad)
+
+//        Map<String, Long> tablaautogoles= copaSudamericana.getEquipos().stream()
+//                .collect(Collectors.groupingBy(equi -> equi.getNombre(), ))
+////                .forEach(equi -> {
+////                    String nombreequipo = equi.getNombre();
+////                    long autogoles= copaSudamericana.getPartidos()
+////                            .stream().flatMap(eso -> eso.getGoles().stream())
+////                            .anyMatch(o -> o.getEsAutogol() == true);
+////                });
+
     }
 }

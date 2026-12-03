@@ -1,4 +1,4 @@
-package com.bo.upb.algoritmica.dinamicprog.knapsack;
+package com.bo.upb.algoritmica.progdinamic.knapsack;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
