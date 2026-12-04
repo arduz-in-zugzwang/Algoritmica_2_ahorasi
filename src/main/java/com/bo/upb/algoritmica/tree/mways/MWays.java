@@ -214,13 +214,6 @@ public class MWays {
         return getLevelRec(node, valueABuscar, 0);
     }
 
-    public static int cantMultiplicar(int n, int m){
-        if (m==0) return 1;
-        if (n==0) return 0;
-
-        return n*cantMultiplicar(n,m-1);
-    }
-
     public static List<Integer> getValuesByLevel(Node node,int level){
         List<Integer> result = new ArrayList<>();
         if (node == null) return result;
@@ -270,34 +263,130 @@ public class MWays {
         return count;
     }
 
+    public void deleteNro(int nro) {
+        root = delete(root, nro);
+    }
+
+    private Node delete(Node node, int nro) {
+        if (node == null) {
+            return null;
+        }
+
+        int cantidadCasillas = node.getValues().length;
+
+        for (int i = 0; i < cantidadCasillas; i++) {
+            Integer valor = node.getValue(i);
+
+            if (valor == null || valor != nro) {
+                continue;
+            }
+
+            // En una hoja, esta condición siempre es falsa.
+            if (node.getWay(i) != null || node.getWay(i + 1) != null) {
+                return node;
+            }
+
+            // Corrés las claves de la derecha y las vías que las acompañan.
+            for (int j = i; j < cantidadCasillas - 1; j++) {
+                node.setValue(j, node.getValue(j + 1));
+                node.setWay(j + 1, node.getWay(j + 2));
+            }
+
+            node.setValue(cantidadCasillas - 1, null);
+            node.setWay(cantidadCasillas, null);
+
+            if (node.getValue(0) == null) {
+                size--; // En tu add(), size aumenta cuando se crea un nodo.
+                return null;
+            }
+
+            return node;
+        }
+
+        // Si no estaba en este nodo, buscás en sus hijos.
+        for (int i = 0; i < node.getWays().length; i++) {
+            node.setWay(i, delete(node.getWay(i), nro));
+        }
+
+        return node;
+    }
+
+    public static int depth(Node node) {
+        if (node.isLeaf())
+            return 1;
+        int max = 0;
+        for (Node child : node.getWays()) {
+            if (child != null)
+                max = Math.max(max, depth(child));
+        }
+        return max + 1;
+    }
+
+    public static int nivelConMasClaves(Node node){
+        int profundidad= depth(node);
+        List<Integer> cantidadValues= new ArrayList<>();
+//        int[] niveles = new int[profundidad-1];
+        for (int i = 0; i < profundidad; i++) {
+            cantidadValues.add(getValuesByLevel(node,i).size());
+        }
+
+//        for (int i = 0; i < niveles.length; i++) {
+//            niveles[i] = i;
+//        }
+
+       int max = cantidadValues.stream().max(Integer::compareTo)
+                .orElse(Integer.MIN_VALUE); //como tengo 4 ahora
+        // quiero su pos en la lista, eso se hace con indexOf
+        //los indices me dicen indirectamente el nivel xd
+
+        int result= cantidadValues.stream().toList().indexOf(max);
+        return result;
+    }
+
     public static void main(String[] args) {
-        MWays t = new MWays(3);
+//        MWays t = new MWays(3);
+        MWays t = new MWays(4);
         //40, 80, 10, 20, 70, 60, 90, 45, 61, 42, 84, 15, 47, 73
-        t.addAll(40, 80, 10, 20, 70, 60, 90, 45, 61, 42, 84, 15, 47, 73);
+//        t.addAll(40, 80, 10, 20, 70, 60, 90, 45, 61, 42, 84, 15, 47, 73);
 //        t.addAll(10, 20, 30, 40, 50, 60, 70, 80, 90, 100);
 //        t.addAll(40, 80, 10, 20, 70, 60, 90, 45, 61, 42, 84, 15, 47, 73);
+        t.addAll(20, 50, 80, 3, 8, 15, 24, 30, 40, 54, 60, 70, 90, 25, 27, 33, 36, 38, 58);
 
         TNPrintUtil.print(t.root);
 //        t.preOrder(t.root);
-        System.out.println(" Avance en clase ");
-        System.out.println(max(t.root)); //partir desde t.root
-        System.out.println(maxv2(t.root));
-        System.out.println(" Participacion ");
-        System.out.println(haveSameFather(10,20,t.root));
-        System.out.println(haveSameFather(10,70,t.root));
-        System.out.println(haveSameFather(84,90,t.root));
-        System.out.println(" Tarea ");
-        System.out.println(sumaTodos(t.root));
-        System.out.println(" ----- ");
-        System.out.println(getValuesByLevel(t.root,2));
-        System.out.println(getValuesByLevel(t.root.getWay(0), 1)); // nivel 1 relativo a ese hijo
-        System.out.println("Cosas aparte");
-        System.out.println(countFullNodes(t.root));
-        System.out.println(getLevel(t.root, 40));
-        System.out.println(getLevel(t.root, 10));
-        System.out.println(getLevel(t.root, 15));
-        System.out.println(getLevel(t.root, 100));
+//        System.out.println(" Avance en clase ");
+//        System.out.println(max(t.root)); //partir desde t.root
+//        System.out.println(maxv2(t.root));
+//        System.out.println(" Participacion ");
+//        System.out.println(haveSameFather(10,20,t.root));
+//        System.out.println(haveSameFather(10,70,t.root));
+//        System.out.println(haveSameFather(84,90,t.root));
+//        System.out.println(" Tarea ");
+//        System.out.println(sumaTodos(t.root));
+//        System.out.println(" ----- ");
+//        System.out.println(getValuesByLevel(t.root,2));
+//        System.out.println(getValuesByLevel(t.root.getWay(0), 1)); // nivel 1 relativo a ese hijo
+//        System.out.println("Cosas aparte");
+//        System.out.println(countFullNodes(t.root));
+//        System.out.println(getLevel(t.root, 40));
+//        System.out.println(getLevel(t.root, 10));
+//        System.out.println(getLevel(t.root, 15));
+//        System.out.println(getLevel(t.root, 100));
+        System.out.println("-------------------");
+        t.root = t.delete(t.root, 58);
+//        TNPrintUtil.print(t.root);
+
+        System.out.println("-------------------");
+        t.root = t.delete(t.root, 33);
+//        TNPrintUtil.print(t.root);
+
+        System.out.println("-------------------");
+        t.root = t.delete(t.root, 70);
+//        TNPrintUtil.print(t.root);
 //        System.out.println(getChild(t.root));
 //        System.out.println(Arrays.toString(t.root.getChildrenToPrint().toArray()));
+
+        System.out.println(depth(t.root));
+        System.out.println(nivelConMasClaves(t.root));
     }
 }
