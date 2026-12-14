@@ -1,0 +1,44 @@
+1era tarea
+generatedat
+getpuntosestaticos: lista de valores formateado en una cadena
+hacer algoritmo
+    dada la cadena con ese formato devolver la lista de puntos
+    dentro de GeometryUtil: public static List<Point> mapToPoints(String pointsSrt)
+-------------------------------------------------------------------------------------
+2da
+Line: calculateconstants
+valores globales abc, usar formula de las diapos
+se imprime la ecuacion de la recta
+
+Agregar un menu que diga: nextPoints
+definir variable global que sea pointsStr
+List<String> pointsSTR= GenerationData.getPuntosEstaticos();
+    int posNextPoints=0;
+para cuabndo yo le de generate points agarra los puntos de la lista
+digamos le doy click y sale
+de primero:  pointsStr = "[A|11.0|1.0, B|2.0|1.0, C|11.0|10.0, D|2.0|10.0, E|6.0|5.0]";
+de segundo:  pointsStr = "[A|11.0|6.0, B|2.0|7.0, C|4.0|5.0, D|6.0|3.0, E|8.0|2.0, F|5.0|8.0, G|7.0|5.0, H|6.0|7.0, I|5.0|1.0, J|7.0|10.0, K|10.0|9.0, L|10.0|7.0]";
+y así
+------------------------------------------------------
+!!!!!Pro tip: para borrar un .0 el tipo de valor se cambia a big decimal y se pone toplainstring
+!!!!!si la pendiente es 0 es HORIZONTAL y si es infinito (NaN) es VERTICAL
+
+3ra TAREA
+
+* obtener getPendientePerpendicular (crear funcion en Line)
+* obtener punto interseccion dado dos rectas (crear metodo en GeometryUtil), tomar en cuenta tambien las rectas especiales.
+* Mostrar graficamente el punto de interseccion
+
+--participacion
+dado puntos aleatorios hacer un triangulo de cualquier forma con tal que encierre a todos los puntos sin tocarlos
+entonctrar los 3 puntos correspondientes al triangulo
+
+dada una recta, encontrar una perpendicular (solo trazar una)
+
+para entender el sentido horario, antihorario o colineal
+!!!!sales de p, llegas a q y desde ahí giras para ir a r
+
+----------------------------
+4ta tarea
+armar un escenario
+dado un punto ponerle las lineas

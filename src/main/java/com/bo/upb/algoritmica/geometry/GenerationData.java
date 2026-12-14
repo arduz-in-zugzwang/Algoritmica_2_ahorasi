@@ -1,5 +1,7 @@
 package com.bo.upb.algoritmica.geometry;
 
+import com.bo.upb.algoritmica.geometry.graph.GraphPoints;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -17,6 +19,9 @@ public class GenerationData {
 //                new PointK("A", 11d, 6.5)
 //                , new PointK("B", 2.2, 7d)
 //                , new PointK("C", 4d, 5.7)
+                /// si quiero double
+                ///los dos necesitan ser double a la vez.
+//                new Point("A", 10.5, 6.0)
                 new Point("A", 11, 6)
                 , new Point("B", 2, 7)
                 , new Point("C", 4, 5)
@@ -29,6 +34,7 @@ public class GenerationData {
                 , new Point("J",7, 10)
                 , new Point("K",10, 9)
                 , new Point("L",10, 7)
+                , new Point("M",7, 7)
         );
         return new ArrayList<>(points);
     }
@@ -81,6 +87,62 @@ public class GenerationData {
         return result;
     }
 
+    public static List<Circle> generateCircles() {
+        List<Circle> circles = new ArrayList<>();
+
+        circles.add(new Circle("c1", 4d, 4d, 2d));
+        circles.add(new Circle("c2", 10d, 4d, 3d));
+        circles.add(new Circle("c3", 0d, 4d, 3d));
+        circles.add(new Circle("c4", -3d, 8d, 3d));
+        circles.add(new Circle("c5", -3d, 9d, 1d));
+
+        return circles;
+    }
+
+    public static GraphPoints generateGrafo() {
+        GraphPoints g = new GraphPoints();
+
+        List<Point> points = generatePoints();
+        for (Point point : points) {
+            g.insertarVertice(point);
+        }
+
+//        g.insertarAristaBI("C", "F");
+//        g.insertarAristaBI("C", "H");
+//        g.insertarAristaBI("C", "G");
+//        g.insertarAristaBI("F", "H");
+//        g.insertarAristaBI("F", "K");
+//        g.insertarAristaBI("G", "H");
+//        g.insertarAristaBI("G", "K");
+//        g.insertarAristaBI("H", "K");
+//        g.insertarAristaBI("H", "K");
+
+        ///tarea grafo
+        String[] marcados = {"A", "B", "C", "D", "E", "F", "I", "J", "K"};
+        for (String nombre : marcados) {
+            g.getPoint(nombre).setChecked(true);
+        }
+
+        // Aristas rojas: contorno
+        g.insertarAristaBI("B", "J", true);
+        g.insertarAristaBI("J", "K", true);
+        g.insertarAristaBI("K", "A", true);
+        g.insertarAristaBI("A", "E", true);
+        g.insertarAristaBI("E", "I", true);
+        g.insertarAristaBI("I", "B", true);
+
+        // Aristas rojas: interiores
+        g.insertarAristaBI("B", "F", true);
+        g.insertarAristaBI("B", "C", true);
+        g.insertarAristaBI("F", "J", true);
+        g.insertarAristaBI("F", "C", true);
+        g.insertarAristaBI("C", "D", true);
+        g.insertarAristaBI("C", "I", true);
+        g.insertarAristaBI("D", "I", true);
+        g.insertarAristaBI("D", "E", true);
+
+        return g;
+    }
 
     public static void main(String[] args) {
         Double d = -0d;

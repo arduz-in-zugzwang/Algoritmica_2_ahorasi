@@ -1,0 +1,166 @@
+package com.bo.upb.algoritmica.geometry.graph;
+
+import com.bo.upb.algoritmica.geometry.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+
+/**
+ * GraphPoints
+ *
+ * @author Marcos Quispe
+ * @since 1.0
+ */
+public class GraphPoints {
+
+    @Getter
+    private List<Point> points; // cada punto es un vertice
+
+    @Getter @Setter
+    private boolean showLinesEdges = true;
+
+    public GraphPoints() {
+        points = new ArrayList<>();
+    }
+
+    public void clear() {
+        for (Point p : points) {
+            p.getEdges().clear();
+        }
+        points.clear();
+        showLinesEdges = true;
+    }
+
+    public List<Point> getPoints() {
+        return points;
+    }
+
+    public Point getPoint(String name) {
+        for (int i = 0; i < points.size(); i++) {
+            if (points.get(i).getName().equalsIgnoreCase(name))
+                return points.get(i);
+        }
+        return null;
+    }
+
+    public void insertarVertice(String vertice, Double x, Double y) {
+        points.add(new Point(vertice, x, y));
+    }
+    public void insertarVertice(Point point) {
+        points.add(point);
+    }
+    public void insertarVertices(List<Point> points) {
+        this.points.addAll(points);
+    }
+
+    public void insertarArista(String verticeOrigen, String verticeDestino, boolean checked) {
+        Point source = getPoint(verticeOrigen);
+        Point target = getPoint(verticeDestino);
+        if (source == null || target == null) {
+            System.err.println("No existe alguno de los puntos");
+            return;
+        }
+
+        if (!hayArista(source, target)) {
+            Line line = new Line(source, target);
+            line.setSegment(true);
+            Edge edge = new Edge(source, target, line, checked);
+            source.getEdges().add(edge);
+        }
+    }
+    public void insertarArista(String verticeOrigen, String verticeDestino) {
+        insertarArista(verticeOrigen, verticeDestino, false);
+    }
+    public void insertarArista(Point source, Point target, boolean checked) {
+        if (!hayArista(source, target)) {
+            Line line = new Line(source, target);
+            line.setSegment(true);
+            Edge edge = new Edge(source, target, line, checked);
+            source.getEdges().add(edge);
+        }
+    }
+
+    public boolean hayArista(Point source, Point target) {
+        for (Edge edge : source.getEdges()) {
+            if (edge.getTarget().equals(target))
+                return true;
+        }
+        return false;
+    }
+
+    public void insertarAristaBI(String verticeOrigen, String verticeDestino, boolean checked) {
+        insertarArista(verticeOrigen, verticeDestino, checked);
+        insertarArista(verticeDestino, verticeOrigen, checked);
+    }
+    public void insertarAristaBI(String verticeOrigen, String verticeDestino) {
+        insertarArista(verticeOrigen, verticeDestino);
+        insertarArista(verticeDestino, verticeOrigen);
+    }
+    public void insertarAristaBI(Point source, Point target, boolean checked) {
+        insertarArista(source, target, checked);
+        insertarArista(target, source, checked);
+    }
+
+    @Override
+    public String toString() {
+        String result = "";
+        for (Point point : points) {
+            String aristasSrt = "";
+            for (Edge edge : point.getEdges()) {
+                aristasSrt += " -> " + edge.getTarget().getName();
+            }
+            result+="["+point.getName()+"]" + aristasSrt + "\n";
+        }
+        return "\n"+result;
+    }
+
+    public void convexHull() {
+        List<Point> pointsHull= ConvexHull.jarvis(points);
+        for (int i = 0; i < pointsHull.size(); i++) {
+            insertarAristaBI(pointsHull.get(i),pointsHull.get(i+1),true);
+        }
+    }
+
+    private boolean seCruzan(Point p1, Point q1, Point p2, Point q2) {
+        // comparten un extremo: se tocan, pero no se cruzan
+        if (p1.equals(p2) || p1.equals(q2) || q1.equals(p2) || q1.equals(q2))
+            return false;
+
+        Orientation3P o1 = GeometryUtil.getOrietation3P(p1, q1, p2);
+        Orientation3P o2 = GeometryUtil.getOrietation3P(p1, q1, q2);
+        Orientation3P o3 = GeometryUtil.getOrietation3P(p2, q2, p1);
+        Orientation3P o4 = GeometryUtil.getOrietation3P(p2, q2, q1);
+
+        return o1 != o2 && o3 != o4;
+    }
+
+    public void enlazarConMarcados(String nombre) {
+        Point origen = getPoint(nombre);
+        for (Point destino : points) {
+            if (!destino.isChecked()) continue;   // solo destinos marcados
+            boolean hayCruce = false;
+            for (Point point : points) {
+                for (Edge edge : point.getEdges()) {
+                    if (edge.isChecked() && seCruzan(origen, destino, edge.getSource(), edge.getTarget())) {
+                        hayCruce = true;
+                    }
+                }
+            }
+
+            if (!hayCruce) {
+                insertarAristaBI(origen, destino, false);
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        GraphPoints g;
+        g = GenerationData.generateGrafo();
+        g.convexHull();
+        System.out.println(g);
+    }
+}

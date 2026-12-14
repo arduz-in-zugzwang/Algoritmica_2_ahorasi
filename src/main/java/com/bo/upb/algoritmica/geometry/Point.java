@@ -1,8 +1,10 @@
 package com.bo.upb.algoritmica.geometry;
 
-//import com.bo.upb.algoritmica.geometry.graph.Edge;
+import com.bo.upb.algoritmica.geometry.graph.Edge;
 import lombok.Data;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -16,7 +18,10 @@ public class Point {
     private String name;
     private Double x;
     private Double y;
-    private boolean checked;
+    private boolean checked; //por default es false, es como el marcado en grafos
+
+    //edge es arista en ingles xd
+    private List<Edge> edges = new ArrayList<>();
 
     public Point(Double x, Double y) {
         this.x = x;
