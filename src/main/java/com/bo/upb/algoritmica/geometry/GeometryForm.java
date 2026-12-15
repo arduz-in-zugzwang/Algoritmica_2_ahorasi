@@ -66,6 +66,8 @@ public class GeometryForm extends JFrame {
 
     GraphPoints grafo= GenerationData.generateGrafo();
 
+    GraphPoints graph=GenerationData.generateGrafo();;
+
     public GeometryForm() throws HeadlessException {
         this.setTitle("Geometry");
         this.setContentPane(pnlMain);
@@ -91,6 +93,9 @@ public class GeometryForm extends JFrame {
         /// todo para el triangulo
         JMenuItem jmTriangulo = new JMenuItem("Triangulo");
         jmOpciones.add(jmTriangulo);
+
+        JMenuItem jmTarea1 = new JMenuItem("Tarea 1");
+        jmOpciones.add(jmTarea1);
 
         JMenuItem jmNextPoints = new JMenuItem("=>");
 //        jmOpciones.add(jmNextPoints);
@@ -176,6 +181,16 @@ public class GeometryForm extends JFrame {
             }
         });
 
+        jmTarea1.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                graph.insertarAristasEspecial("H");
+                //System.out.println(graph.estaDentroDeCirculo("H", "J", "K"));
+                System.out.println(graph.estaDentroDeCirculo("H", "A", "K"));
+                repaint();
+            }
+        });
+
         points = GenerationData.generatePoints();
 //        Double minDistance = MinDistance.minDistance(points);
 //        System.out.println("minDistance: "+ minDistance);
@@ -215,7 +230,7 @@ public class GeometryForm extends JFrame {
         circles.add(c);
 
         grafo.enlazarConMarcados("G");
-        repaint();
+//        graph = GenerationData.generateGrafo();
 
         repaint();
     }
@@ -528,6 +543,7 @@ public class GeometryForm extends JFrame {
 
 
         drawGraph(grafo,g2d,Color.BLACK,Color.DARK_GRAY);
+        drawGraph(graph, g2d, Color.BLACK, Color.BLACK);
     }
 
     private void drawDefaultFigures(Graphics2D g2d) {

@@ -86,4 +86,97 @@ public class GeometryUtil {
         }
 		return losPuntos;
     }
+
+    private static boolean estaEnMedio(Point p, Point q, Point r) {
+        if (p.getY().equals(q.getY()) && p.getY().equals(r.getY())) { // horizontal
+            if (r.getX() < p.getX())
+                return r.getX() < q.getX() && q.getX() < p.getX();
+            return p.getX() < q.getX() && q.getX() < r.getX();
+
+        } else if (p.getX().equals(q.getX()) && p.getX().equals(r.getX())) { // vertical
+            if (r.getY() < p.getY())
+                return r.getY() < q.getY() && q.getY() < p.getY();
+            return p.getY() < q.getY() && q.getY() < r.getY();
+        } else {
+            boolean enMedioX;
+            if (r.getX() < p.getX())
+                enMedioX = r.getX() < q.getX() && q.getX() < p.getX();
+            else
+                enMedioX = p.getX() < q.getX() && q.getX() < r.getX();
+
+            boolean enMedioY;
+            if (r.getY() < p.getY())
+                enMedioY = r.getY() < q.getY() && q.getY() < p.getY();
+            else
+                enMedioY = p.getY() < q.getY() && q.getY() < r.getY();
+
+            return enMedioX && enMedioY;
+        }
+    }
+
+    public static boolean seIntersectanSegmentos(Line l1, Line l2, boolean omitirExtremos) {
+        if (l1.isSegment() && l2.isSegment()) {
+            if (l1.getP() != null && l1.getQ() != null
+                    && l2.getP() != null && l2.getQ() != null) {
+                double num = l1.getB() * l2.getC() - l2.getB() * l1.getC();
+                double den = l2.getB() * l1.getA() - l1.getB() * l2.getA();
+                if (den == 0)
+                    return false;
+                double x = num / den;
+                double y = l1.calculateY(x);
+                boolean estaEnRango = l1.estaEnRangoSegmento(x, y) && l2.estaEnRangoSegmento(x, y);
+                if (estaEnRango && omitirExtremos) {
+                    if ((x == l1.getP().getX() && y == l1.getP().getY())
+                            || (x == l1.getQ().getX() && y == l1.getQ().getY())) {
+                        return false;
+                    }
+                }
+                return estaEnRango;
+            }
+        }
+        return false;
+    }
+
+    public static Circle createCircle(Point p, Point q, Point r) {
+        // Coordenadas de los tres puntos
+        double x1 = p.getX(), y1 = p.getY();
+        double x2 = q.getX(), y2 = q.getY();
+        double x3 = r.getX(), y3 = r.getY();
+
+        // Cálculo de los determinantes
+        double A = x1 * (y2 - y3) - y1 * (x2 - x3) + (x2 * y3 - x3 * y2);
+        double B = (x1 * x1 + y1 * y1) * (y3 - y2) + (x2 * x2 + y2 * y2) * (y1 - y3) + (x3 * x3 + y3 * y3) * (y2 - y1);
+        double C = (x1 * x1 + y1 * y1) * (x2 - x3) + (x2 * x2 + y2 * y2) * (x3 - x1) + (x3 * x3 + y3 * y3) * (x1 - x2);
+        double D = (x1 * x1 + y1 * y1) * (x3 * y2 - x2 * y3) + (x2 * x2 + y2 * y2) * (x1 * y3 - x3 * y1) + (x3 * x3 + y3 * y3) * (x2 * y1 - x1 * y2);
+
+        // Coordenadas del centro del círculo
+        double centerX = -B / (2 * A);
+        double centerY = -C / (2 * A);
+        double radius = distancePoints(centerX, centerY, p.getX(), p.getY());
+
+        //System.out.println("El centro del círculo es: (" + centerX + ", " + centerY + ")");
+
+        return new Circle(centerX, centerY, radius);
+    }
+
+    public static void main(String[] args) {
+//        Line l1,l2;
+//        l1 = new Line(new Point(4d, 1d), new Point(7d, 11d));
+//        l1.setSegment(true);
+//        l2 = new Line(new Point(9d, 2d), new Point(3d, 12d));
+//        l2.setSegment(true);
+//        System.out.println(seIntersectanSegmentos(l1, l2));
+//
+//        l1 = new Line(new Point(4d, 1d), new Point(7d, 11d));
+//        l1.setSegment(true);
+//        l2 = new Line(new Point(9d, 2d), new Point(7d, 6d));
+//        l2.setSegment(true);
+//        System.out.println(seIntersectanSegmentos(l1, l2));
+//
+//        l1 = new Line(new Point(4d, 1d), new Point(5d, 4d));
+//        l1.setSegment(true);
+//        l2 = new Line(new Point(9d, 2d), new Point(7d, 6d));
+//        l2.setSegment(true);
+//        System.out.println(seIntersectanSegmentos(l1, l2));
+    }
 }

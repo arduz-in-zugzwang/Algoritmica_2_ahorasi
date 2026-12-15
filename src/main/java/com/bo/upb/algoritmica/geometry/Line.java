@@ -25,12 +25,19 @@ public class Line { // ax + by + c = 0
     private Point p;
     private Point q;
 
-    private boolean segment;
+    private boolean segment;//bandera para indicar que existe un punto p y un punto q
 
     public Line(Point p, Point q) {
         this.p = p;
         this.q = q;
         calculateConstants(p, q);
+    }
+    public Line(Point p, Point q, boolean segment) {
+        this.p = p;
+        this.q = q;
+        this.segment = segment;
+        calculateConstants(p, q);
+        calculatePendiente();
     }
     public Line(String name, Point p, Point q) {
         this.name = name;
@@ -67,7 +74,7 @@ public class Line { // ax + by + c = 0
         this.a = a * por1;
         this.b = b * por1;
         this.c = c * por1;
-        calcularPendiente();
+        calculatePendiente();
     }
 
     public void setConstants(Double a, Double b, Double c) {
@@ -97,15 +104,14 @@ public class Line { // ax + by + c = 0
         return m;
     }
 
-    private void calcularPendiente(){
-        //pendiente
-        if (b.equals(0.0) || b.equals(-0.0)){
-            m= Double.NaN; //para infinito, en realidad si existe
-            // el infinito pero no se usara en este caso
-        }else if (a.equals(0.0) || a.equals(-0.0)){
-            m=0.0;
+
+    private void calculatePendiente() {
+        if (b.equals(0.0) || b.equals(-0.0)) { // recta vertical
+            m = Double.NaN; // para infinito
+        } else if (a.equals(0.0) || a.equals(-0.0)) {
+            m = 0.0;
         } else {
-            this.m = -(a/b);
+            this.m = -(a / b);
         }
     }
 
@@ -148,6 +154,37 @@ public class Line { // ax + by + c = 0
         return Math.abs(a*p.getX()+b*p.getY()+c)==0;
     }
 
+    public boolean estaEnRangoSegmento(double x, double y) {
+        boolean estaEnX = false;
+        if (p.getX() < q.getX()) {
+            estaEnX = x >= p.getX() && x <= q.getX();
+        } else {
+            estaEnX = x >= q.getX() && x <= p.getX();
+        }
+        boolean estaEnY = false;
+        if (p.getY() < q.getY()) {
+            estaEnY = y >= p.getY() && y <= q.getY();
+        } else {
+            estaEnY = y >= q.getY() && y <= p.getY();
+        }
+        return estaEnX && estaEnY;
+    }
+
+    public static boolean seIntersectanSegmentos(Line l1, Line l2) {
+        if (l1.isSegment() && l2.isSegment()) {
+            if (l1.getP() != null && l1.getQ() != null
+                    && l2.getP() != null && l2.getQ() != null) {
+                double num = l1.getB() * l2.getC() - l2.getB() * l1.getC();
+                double den = l2.getB() * l1.getA() - l1.getB() * l2.getA();
+                if (den == 0)
+                    return false;
+                double x = num / den;
+                double y = l1.calculateY(x);
+                return l1.estaEnRangoSegmento(x, y) && l2.estaEnRangoSegmento(x, y);
+            }
+        }
+        return false;
+    }
 
     @Override
     public String toString() {
