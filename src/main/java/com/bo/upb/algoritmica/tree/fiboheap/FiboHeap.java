@@ -31,7 +31,31 @@ public class FiboHeap {
         if (min == null || value < min.getRoot().getValue())
             min = t;
     }
+    //para estudiar
+//    public static FiboHeap createDefaultTest() {
+//        FiboHeap f = new FiboHeap();
+//
+//        NarioTree t8 = new NarioTree(8);
+//        t8.putChildren(8, 10, 13);
+//        t8.putChildren(10, 14);
+//        t8.putChildren(13, 11);
+//        t8.setDegree(2);
+//        f.getTrees().add(t8);
+//        f.setMin(t8);
+//
+//        NarioTree t20 = new NarioTree(20);
+//        t20.putChildren(20, 21);
+//        t20.setDegree(1);
+//        f.getTrees().add(t20);
+//
+//        NarioTree t30 = new NarioTree(30);
+//        t30.setDegree(0);
+//        f.getTrees().add(t30);
+//
+//        return f;
+//    }
 
+//    ///lo de clase
     public static FiboHeap createDefaultTest() {
         FiboHeap f = new FiboHeap();
 
@@ -52,18 +76,17 @@ public class FiboHeap {
         t.setDegree(1);
         f.getTrees().add(t);
 
-        t = new NarioTree(13);
-        t.putChildren(13, 22, 46);
-        t.putChildren(46, 52);
-        t.setDegree(2);
-        f.getTrees().add(t);
-        f.setMin(t);
-
-        t = new NarioTree(18);
-        t.putChildren(18, 76);
-        t.setDegree(1);
-        f.getTrees().add(t);
-
+    //        t = new NarioTree(13);
+    //        t.putChildren(13, 22, 46);
+    //        t.putChildren(46, 52);
+    //        t.setDegree(2);
+    //        f.getTrees().add(t);
+    //        f.setMin(t);
+    //
+    //        t = new NarioTree(18);
+    //        t.putChildren(18, 76);
+    //        t.setDegree(1);
+    //        f.getTrees().add(t);
         return f;
     }
 
@@ -125,13 +148,204 @@ public class FiboHeap {
         }
     }
 
+    //a modo de practicar
+
+    public void deleteC(int valor) {
+        for (int i = 0; i < trees.size(); i++) {
+            NarioTree arbol = trees.get(i);
+            Node raiz = arbol.getRoot();
+
+            // Caso 1: el nodo que queremos borrar es una raíz.
+            if (raiz.getValue() == valor) {
+                trees.remove(i);
+                promoverHijos(raiz);
+
+                if (arbol == min) {
+                    actualizarMin();
+                }
+                return;
+            }
+
+            // Caso 2: buscamos al padre dentro del árbol.
+            Node padre = buscarPadre(raiz, valor);
+            if (padre == null) {
+                continue;
+            }
+
+            for (int j = 0; j < padre.getChildren().size(); j++) {
+                Node hijo = padre.getChildren().get(j);
+
+                if (hijo.getValue() == valor) {
+                    padre.getChildren().remove(j);
+                    arbol.setDegree(raiz.getChildren().size());
+                    promoverHijos(hijo);
+                    return;
+                }
+            }
+        }
+    }
+
+    private Node buscarPadre(Node actual, int valor) {
+        for (Node hijo : actual.getChildren()) {
+            if (hijo.getValue() == valor) {
+                return actual;
+            }
+
+            Node padreEncontrado = buscarPadre(hijo, valor);
+            if (padreEncontrado != null) {
+                return padreEncontrado;
+            }
+        }
+
+        return null;
+    }
+
+    private void promoverHijos(Node nodoBorrado) {
+        for (Node hijo : nodoBorrado.getChildren()) {
+            NarioTree nuevoArbol = new NarioTree(hijo);
+            nuevoArbol.setDegree(hijo.getChildren().size());
+            trees.add(nuevoArbol);
+        }
+    }
+
+    private void actualizarMin() {
+        min = null;
+
+        for (NarioTree arbol : trees) {
+            if (min == null || arbol.getRoot().getValue() < min.getRoot().getValue()) {
+                min = arbol;
+            }
+        }
+    }
+
+    public static int contarNodos(Node nodo) {
+        if (nodo == null) {
+            return 0;
+        }
+
+        int total = 1; // Contamos el nodo actual.
+
+        for (Node hijo : nodo.getChildren()) {
+            total += contarNodos(hijo);
+        }
+
+        return total;
+    }
+
+    public void delete(int nro) {
+        for (int i = 0; i < trees.size(); i++) {
+            NarioTree t = trees.get(i);
+            Node n = t.getRoot();
+
+            if (n.getValue() == nro) {
+                for (Node child : n.getChildren())
+                    trees.add(new NarioTree(child));
+                trees.remove(i);
+                break;
+            }
+            if (deleteNode(n, nro)) {
+                t.setSize(contarNodos(n));
+                t.setDegree(t.depth(n) - 1);
+                break;
+            }
+        }
+        min = null;
+        for (NarioTree t : trees) {
+            if (min == null || t.getRoot().getValue() < min.getRoot().getValue())
+                min = t;
+        }
+    }
+    private boolean deleteNode(Node node, int nro) {
+        for (Node child : node.getChildren()) {
+            if (child.getValue() == nro) {
+                for (Node c : child.getChildren())
+                    trees.add(new NarioTree(c));
+                node.getChildren().remove(child);
+                return true;
+            }
+            if (deleteNode(child, nro))
+                return true;
+        }
+        return false;
+    }
+
+    public boolean estadoValido() {
+        if (trees.isEmpty()) {
+            return min == null;
+        }
+
+        if (min == null) {
+            return false;
+        }
+
+        boolean minEstaEnBosque = false;
+        int claveMin = min.getRoot().getValue();
+
+        for (NarioTree tree : trees) {
+            Node raiz = tree.getRoot();
+
+            boolean padreMenor = estadoValidoSolito(raiz);
+            if (!padreMenor) {
+                return false;
+            }
+
+            if (hijosDirecto(raiz) != tree.getDegree()) {
+                return false;
+            }
+
+            if (raiz.getValue() < claveMin) {
+                return false;
+            }
+
+            if (tree == min) {
+                minEstaEnBosque = true;
+            }
+        }
+
+        return minEstaEnBosque;
+    }
+
+    //para un arbol solito
+    public boolean estadoValidoSolito(Node node) {
+        for (Node child : node.getChildren()) {
+            if (node.getValue() > child.getValue()) {
+                return false;
+            }
+
+            if (!estadoValidoSolito(child)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public int hijosDirecto(Node node){
+        int contador=0;
+        for (Node child : node.getChildren()) {
+            if (child != null)
+                contador++;
+        }
+        return contador;
+    }
+
     public static void main(String[] args) {
         FiboHeap f = FiboHeap.createDefaultTest();
         System.out.println();
-        System.out.println("min: " + f.extractMin());
-        for (NarioTree t : f.getTrees()) {
-            TNPrintUtil.print(t.getRoot());
+//        System.out.println("min: " + f.extractMin());
+//        for (NarioTree t : f.getTrees()) {
+//            TNPrintUtil.print(t.getRoot());
+//        }
+        //participacion
+//        f.delete(42);
+//        f.delete(70);
+
+        //f.delete(88);
+        //f.delete(33);
+        for (NarioTree tree : f.getTrees()) {
+            TNPrintUtil.print(tree.getRoot());
+            System.out.println();
         }
+        System.out.println("¿Estado válido? " + f.estadoValido());
 //        FiboHeap f = new FiboHeap();
 //        for (int i = 1; i < 11 ; i++) {
 //            f.insert(i * 10);
