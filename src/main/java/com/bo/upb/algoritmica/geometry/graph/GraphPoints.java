@@ -157,6 +157,70 @@ public class GraphPoints {
         }
     }
 
+    public void insertarAristasEspecial(String valuePoint) {
+        Point p = points.stream().filter(p1 -> p1.getName().equalsIgnoreCase(valuePoint))
+                .findFirst().orElse(null);
+        if (p == null) return;
+        for (Point point : points) {
+            if (point.isChecked()) {
+                Line l = new Line(p, point, true);
+                System.out.println(point.getName() + " linea nueva se intersecta: " + intersectaConAlgunaArista(l));
+                if (!intersectaConAlgunaArista(l)) {
+                    p.getEdges().add(new Edge(p, point, l));
+                    point.getEdges().add(new Edge(point, p, l));
+                }
+            }
+        }
+    }
+
+    public boolean intersectaConAlgunaArista(Line l) {
+        for (Point point : points) {
+            for (Edge edge : point.getEdges()) {
+                if (GeometryUtil.seIntersectanSegmentos(l, edge.getLine(), true))
+                    return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean estaDentroDeCirculo(String v1, String v2, String v3) {
+        Point p = points.stream().filter(p1 -> p1.getName().equalsIgnoreCase(v1))
+                .findFirst().orElse(null);
+        Point q = points.stream().filter(p1 -> p1.getName().equalsIgnoreCase(v2))
+                .findFirst().orElse(null);
+        Point r = points.stream().filter(p1 -> p1.getName().equalsIgnoreCase(v3))
+                .findFirst().orElse(null);
+        Circle circle = GeometryUtil.createCircle(p, q, r);
+        for (Point point : points) {
+            double d = GeometryUtil.distancePoints(point.getX(), point.getY(), circle.getCenterX(), circle.getCenterY());
+            if (d < circle.getRadius())
+                return true;
+        }
+        return false;
+    }
+
+    public void triangulosValidos(String valuePoint) {
+
+    }
+
+    public  static  List<Line> generarLineasTriangulo3Puntos(Point a, Point b, Point c){
+        List<Line> lineas= new ArrayList<>();
+        Line l1= new Line(a,b);
+        Line l2= new Line(b,c);
+        Line l3= new Line(a,c);
+        lineas.add(l1);
+        lineas.add(l2);
+        lineas.add(l3);
+        return lineas;
+    }
+
+    public void trianguloValido(){
+//        Circle circle = GeometryUtil.createCircle(a,b,c);
+
+    }
+
+
+
     public static void main(String[] args) {
         GraphPoints g;
         g = GenerationData.generateGrafo();

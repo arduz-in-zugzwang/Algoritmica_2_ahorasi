@@ -42,3 +42,10 @@ para entender el sentido horario, antihorario o colineal
 4ta tarea
 armar un escenario
 dado un punto ponerle las lineas
+---------------------------
+tarea 5
+dado un punto saber que triangulo es valido
+valido= no deberia de haber otro punto dentro del triangulo, solo los 3
+por cada tri obtener circulo y verificar si hay puntos
+GraphPoints
+public void trianguloValido(){}

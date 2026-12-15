@@ -1,2 +1,0 @@
-﻿# Avance_Algoritmica
-Por si a alguien le sirve (cosa que no creo)
