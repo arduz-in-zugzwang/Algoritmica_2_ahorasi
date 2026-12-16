@@ -98,6 +98,17 @@ public class GeometryForm extends JFrame {
         jmOpciones.add(jmTarea1);
 
         JMenuItem jmNextPoints = new JMenuItem("=>");
+        JMenuItem jmDelaunay = new JMenuItem("Delaunay");
+        jmOpciones.add(jmDelaunay);
+        jmDelaunay.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                graph.insertarAristasEspecial("H");
+                //System.out.println(graph.estaDentroDeCirculo("H", "J", "K"));
+                System.out.println(graph.estaDentroDeCirculo("H", "A", "K"));
+                repaint();
+            }
+        });
 //        jmOpciones.add(jmNextPoints);
         menuBar.add(jmNextPoints);
 
@@ -182,6 +193,16 @@ public class GeometryForm extends JFrame {
         });
 
         jmTarea1.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                graph.insertarAristasEspecial("H");
+                //System.out.println(graph.estaDentroDeCirculo("H", "J", "K"));
+                System.out.println(graph.estaDentroDeCirculo("H", "A", "K"));
+                repaint();
+            }
+        });
+
+        jmDelaunay.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 graph.insertarAristasEspecial("H");

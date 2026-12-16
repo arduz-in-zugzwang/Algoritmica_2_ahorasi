@@ -18,6 +18,8 @@ public class Edge {
     private Double peso; // distance between points
     private boolean checked;
 
+    private boolean checked2;
+
 
     public Edge(Point source, Point target, Line line) {
         this.source = source;
@@ -35,6 +37,14 @@ public class Edge {
         this.target = target;
         this.line = line;
         this.peso = peso;
+    }
+
+    public void marcarCheck2BI(boolean check2){
+        this.checked2= check2;
+        Edge e2 = target.getEdges().stream()
+                .filter(e -> e.getTarget().equalsXY(source))
+                .findFirst().orElse(null);
+        e2.setChecked2(check2);
     }
 
     @Override

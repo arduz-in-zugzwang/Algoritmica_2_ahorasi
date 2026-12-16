@@ -18,7 +18,7 @@ import java.util.List;
 public class GraphPoints {
 
     @Getter
-    private List<Point> points; // cada punto es un vertice
+    private static List<Point> points; // cada punto es un vertice
 
     @Getter @Setter
     private boolean showLinesEdges = true;
@@ -75,7 +75,7 @@ public class GraphPoints {
     public void insertarArista(String verticeOrigen, String verticeDestino) {
         insertarArista(verticeOrigen, verticeDestino, false);
     }
-    public void insertarArista(Point source, Point target, boolean checked) {
+    public static void insertarArista(Point source, Point target, boolean checked) {
         if (!hayArista(source, target)) {
             Line line = new Line(source, target);
             line.setSegment(true);
@@ -84,7 +84,7 @@ public class GraphPoints {
         }
     }
 
-    public boolean hayArista(Point source, Point target) {
+    public static boolean hayArista(Point source, Point target) {
         for (Edge edge : source.getEdges()) {
             if (edge.getTarget().equals(target))
                 return true;
@@ -100,7 +100,7 @@ public class GraphPoints {
         insertarArista(verticeOrigen, verticeDestino);
         insertarArista(verticeDestino, verticeOrigen);
     }
-    public void insertarAristaBI(Point source, Point target, boolean checked) {
+    public static void insertarAristaBI(Point source, Point target, boolean checked) {
         insertarArista(source, target, checked);
         insertarArista(target, source, checked);
     }
@@ -122,6 +122,12 @@ public class GraphPoints {
         List<Point> pointsHull= ConvexHull.jarvis(points);
         for (int i = 0; i < pointsHull.size(); i++) {
             insertarAristaBI(pointsHull.get(i),pointsHull.get(i+1),true);
+        }
+        for (Point point : pointsHull) {
+            if(!point.isChecked()){
+                point.setChecked(true);
+                System.out.println(point.getName());
+            }
         }
     }
 
@@ -199,8 +205,52 @@ public class GraphPoints {
         return false;
     }
 
-    public void triangulosValidos(String valuePoint) {
+    public static boolean estaDentroDeCirculo(Point p, Point q, Point r) {
+        Circle circle = GeometryUtil.createCircle(p, q, r);
+        for (Point point : points) {
+            double d = GeometryUtil.distancePoints(point.getX(), point.getY(), circle.getCenterX(), circle.getCenterY());
+            if (d < circle.getRadius())
+                return true;
+        }
+        return false;
+    }
 
+    public List<List<Point>> trianguloValidos(String nombre) {
+        Point origen = getPoint(nombre);
+        List<Point> destinos = new ArrayList<>();
+
+        for (Edge edge : origen.getEdges()) {
+            destinos.add(edge.getTarget());
+        }
+
+        List<List<Point>> validos = new ArrayList<>();
+
+        for (int i = 0; i < destinos.size(); i++) {
+            for (int j = i + 1; j < destinos.size(); j++) {
+                Point b = destinos.get(i);
+                Point c = destinos.get(j);
+
+                if (hayArista(b, c) && circuloVacio(origen, b, c)) {
+                    validos.add(List.of(origen, b, c));
+                }
+            }
+        }
+        System.out.println(validos);
+        return validos;
+    }
+
+    private boolean circuloVacio(Point a, Point b, Point c) {
+        Circle circle= GeometryUtil.createCircle(a,b,c);
+        Point centro = new Point(circle.getCenterX(), circle.getCenterY());
+
+        double radio = circle.getRadius();
+
+        for (Point p : points) {
+            if (p == a || p == b || p == c) continue;
+            double distancia = GeometryUtil.distancePoints(centro, p);
+            if (distancia < radio - 1e-9) return false;
+        }
+        return true;
     }
 
     public  static  List<Line> generarLineasTriangulo3Puntos(Point a, Point b, Point c){
@@ -213,18 +263,93 @@ public class GraphPoints {
         lineas.add(l3);
         return lineas;
     }
+    //lo del inge
+    public void trianguloValido(String valuePoint) {
+        Point p = points.stream().filter(p1 -> p1.getName().equalsIgnoreCase(valuePoint))
+                .findFirst().orElse(null);
+        p.getEdges().forEach(e -> e.marcarCheck2BI(false));
+        for (Edge e1 : p.getEdges()) {
+            Point q = e1.getTarget();
+            e1.marcarCheck2BI(true);
+            for (Edge e2 : q.getEdges()) {
+                if (p.equalsXY(e2.getTarget())) // arista bidireccional
+                    continue;
+                Point r = e2.getTarget();
+                for (Edge e3 : r.getEdges()) {
+                    if (e3.getTarget().equalsXY(p)) {
+                        if (!e3.isChecked2()) {
+                            if (!estaDentroDeCirculo(p, q, r))
+                                System.out.println(String.format("triangulo valido: %s %s %s"
+                                        , p.getName(), q.getName(), r.getName()));
+                        }
+                    }
+                }
+            }
+        }
+    }
 
-    public void trianguloValido(){
-//        Circle circle = GeometryUtil.createCircle(a,b,c);
+    public void delaunay(){
+        convexHull();
+        for (Point point : points) {
+            while (!point.isChecked()){
+                generarAristas(verticeXMin());
+                point.setChecked(true);
+            }
+        }
+    }
 
+    public Point verticeXMin(){
+        Point minX=null;
+        for (int i = 0; i < points.size(); i++) {
+            if (!points.get(i).isChecked() ){
+                if(minX == null || points.get(i).getX()<minX.getX()){
+                    minX=points.get(i);
+                }
+            }
+        }
+        return minX;
     }
 
 
+    public void generarAristas(Point p){
+        p.getEdges().forEach(e -> e.marcarCheck2BI(false));
+        for (Edge e1 : p.getEdges()) {
+            Point q = e1.getTarget();
+            e1.marcarCheck2BI(true);
+            for (Edge e2 : q.getEdges()) {
+                if (p.equalsXY(e2.getTarget())) // arista bidireccional
+                    continue;
+                Point r = e2.getTarget();
+                for (Edge e3 : r.getEdges()) {
+                    if (e3.getTarget().equalsXY(p)) {
+                        if (!e3.isChecked2()) {
+                            if (!estaDentroDeCirculo(p, q, r) && e3.isChecked()) {
+                                p.setChecked(true);
+                                insertarAristaBI(p, q, true);
+                                insertarAristaBI(p, r, true);
+                                System.out.println(p.getName() + q.getName() + r.getName());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     public static void main(String[] args) {
         GraphPoints g;
         g = GenerationData.generateGrafo();
-        g.convexHull();
+//        g.convexHull();
+//        g.enlazarConMarcados("H");
         System.out.println(g);
+
+//        generarAristas("C");
+
+//        marcarConvexHull(g);
+
+//        System.out.println("Triángulos válidos desde H:");
+//        for (List<Point> t : g.trianguloValidos("H")) {
+//            System.out.println(t.get(0).getName() + "-" + t.get(1).getName() + "-" + t.get(2).getName());
+//        }
     }
 }
