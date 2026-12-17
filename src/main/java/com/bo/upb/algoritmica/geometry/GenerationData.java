@@ -99,6 +99,43 @@ public class GenerationData {
         return circles;
     }
 
+    public static List<List<Line>> getLineas(){
+        List<List<Line>> escenarios = new ArrayList<>();
+
+        List<Line> primerEscenario = new ArrayList<>();
+        Line l1 = new Line(new Point(2.0,11.0), new Point(6.0,11.0));
+        Line l2 = new Line(new Point(2.0,11.0), new Point(4.0,7.0));
+        Line l3 = new Line(new Point(6.0,11.0), new Point(4.0,7.0));
+
+        primerEscenario.add(l1);
+        primerEscenario.add(l2);
+        primerEscenario.add(l3);
+
+        List<Line> segundoEscenario = new ArrayList<>();
+        Line l4 = new Line(new Point(11.0,11.0), new Point(15.0,11.0));
+        Line l5 = new Line(new Point(11.0,11.0), new Point(13.0,10.0));
+        Line l6 = new Line(new Point(15.0,11.0), new Point(13.0,10.0));
+
+        segundoEscenario.add(l4);
+        segundoEscenario.add(l5);
+        segundoEscenario.add(l6);
+
+        List<Line> tercerEscenario = new ArrayList<>();
+        Line l7 = new Line(new Point(2.0,5.0), new Point(2.0,1.0));
+        Line l8 = new Line(new Point(2.0,5.0), new Point(4.0,1.0));
+        Line l9 = new Line(new Point(2.0,1.0), new Point(4.0,1.0));
+
+        tercerEscenario.add(l7);
+        tercerEscenario.add(l8);
+        tercerEscenario.add(l9);
+
+        escenarios.add(primerEscenario);
+        escenarios.add(segundoEscenario);
+        escenarios.add(tercerEscenario);
+
+        return escenarios;
+    }
+
     public static GraphPoints generateGrafo() {
         GraphPoints g = new GraphPoints();
 

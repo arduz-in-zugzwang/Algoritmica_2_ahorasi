@@ -40,7 +40,7 @@ para entender el sentido horario, antihorario o colineal
 
 ----------------------------
 4ta tarea
-armar un escenario
+armar un escenario dnd ya hay aristas
 dado un punto ponerle las lineas
 ---------------------------
 tarea 5

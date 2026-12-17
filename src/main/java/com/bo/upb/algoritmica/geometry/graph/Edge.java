@@ -39,6 +39,14 @@ public class Edge {
         this.peso = peso;
     }
 
+    public void marcarCheckBI(boolean check){
+        this.checked2= check;
+        Edge e2 = target.getEdges().stream()
+                .filter(e -> e.getTarget().equalsXY(source))
+                .findFirst().orElse(null);
+        e2.setChecked2(check);
+    }
+
     public void marcarCheck2BI(boolean check2){
         this.checked2= check2;
         Edge e2 = target.getEdges().stream()

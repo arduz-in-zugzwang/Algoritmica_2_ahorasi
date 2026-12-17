@@ -66,7 +66,9 @@ public class GeometryForm extends JFrame {
 
     GraphPoints grafo= GenerationData.generateGrafo();
 
-    GraphPoints graph=GenerationData.generateGrafo();;
+    GraphPoints graph=GenerationData.generateGrafo();
+
+    List<List<Line>> escenarios= GenerationData.getLineas();
 
     public GeometryForm() throws HeadlessException {
         this.setTitle("Geometry");
@@ -98,8 +100,35 @@ public class GeometryForm extends JFrame {
         jmOpciones.add(jmTarea1);
 
         JMenuItem jmNextPoints = new JMenuItem("=>");
+
+        JMenuItem jmInterseccionP = new JMenuItem("Intersección triangulos");
+        jmOpciones.add(jmInterseccionP);
+
+        jmInterseccionP.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                points.clear();
+                pointsHull.clear();
+                // TODO para el triangulo
+                pointsTriangulo.clear();
+                lineasTriangulo.clear();
+                //-------
+                pointsEnRecta.clear();
+                escenarios.clear();
+
+                List<List<Line>> escemarios = GenerationData.getLineas();
+                if (nroCaso < escemarios.size()) {
+                    List<Line> pointsSrt = escemarios.get(nroCaso);
+                    System.out.println(pointsSrt);
+                    nroCaso = (nroCaso + 1) % escemarios.size();
+                }
+                repaint();
+            }
+        });
+
         JMenuItem jmDelaunay = new JMenuItem("Delaunay");
         jmOpciones.add(jmDelaunay);
+
         jmDelaunay.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -552,7 +581,7 @@ public class GeometryForm extends JFrame {
         drawPolygons(pointsEnRecta, g2d, Color.BLUE);
 
         // Pintar las rectas de la intersección
-        drawLines(linesInterseccion, g2d, Color.PINK);
+//        drawLines(linesInterseccion, g2d, Color.PINK);
 
 //        drawLines(lineasPerpendiculares,g2d,Color.GREEN);
 //
@@ -563,8 +592,21 @@ public class GeometryForm extends JFrame {
 //        drawCircles(circles,g2d,Color.GREEN);
 
 
-        drawGraph(grafo,g2d,Color.BLACK,Color.DARK_GRAY);
-        drawGraph(graph, g2d, Color.BLACK, Color.BLACK);
+//        drawGraph(grafo,g2d,Color.BLACK,Color.DARK_GRAY);
+//        drawGraph(graph, g2d, Color.BLACK, Color.BLACK);
+        List<List<Line>> escemarios = GenerationData.getLineas();
+        if (nroCaso < escemarios.size()) {
+            List<Line> pointsSrt = escemarios.get(nroCaso);
+            for (Line line : pointsSrt) {
+                Point p1= line.getP();
+                Point p2= line.getQ();
+                drawPoint(p1,g2d,Color.BLUE);
+                drawPoint(p2,g2d,Color.BLUE);
+            }
+//            System.out.println(pointsSrt);
+            nroCaso = (nroCaso + 1) % escemarios.size();
+            drawLines(pointsSrt, g2d, Color.BLUE);
+        }
     }
 
     private void drawDefaultFigures(Graphics2D g2d) {
@@ -599,6 +641,7 @@ public class GeometryForm extends JFrame {
         g2d.drawPolygon(valuesX, valuesY, valuesX.length);
     }
 
+///el punto de la interseccion dado 2 líneas
     public static Point getInterseccion(Line l1, Line l2) {
         double a1 = l1.getA();
         double b1 = l1.getB();
