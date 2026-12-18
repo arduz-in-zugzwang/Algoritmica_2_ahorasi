@@ -19,6 +19,7 @@ public class Point {
     private Double x;
     private Double y;
     private boolean checked; //por default es false, es como el marcado en grafos
+    private double angle;
 
     //edge es arista en ingles xd
     private List<Edge> edges = new ArrayList<>();

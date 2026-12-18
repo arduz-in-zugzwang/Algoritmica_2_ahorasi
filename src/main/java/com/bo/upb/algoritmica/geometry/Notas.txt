@@ -49,3 +49,56 @@ valido= no deberia de haber otro punto dentro del triangulo, solo los 3
 por cada tri obtener circulo y verificar si hay puntos
 GraphPoints
 public void trianguloValido(){}
+
+    cuando ordenar por angulo ordenar los puntos y los nombres el nnum correspondiente
+
+    public static List<Point> grahamScan(List<Point> points) {
+        if (points.size() < 3) return new ArrayList<>(points);
+
+        Point p0 = points.get(0);
+        for (Point p : points) {
+            if (p.getY() < p0.getY()
+                    || (p.getY().equals(p0.getY()) && p.getX() < p0.getX())) {
+                p0 = p;
+            }
+        }
+        final Point inicio = p0;
+
+        List<Point> ordenados = new ArrayList<>(points);
+        ordenados.remove(inicio);
+        for (Point p : ordenados) {
+            double rad = Math.atan2(p.getY() - inicio.getY(), p.getX() - inicio.getX());
+            p.setAngle(Math.toDegrees(rad));
+        }
+        inicio.setAngle(0.0);
+
+        ordenados.sort(Comparator.comparing(Point::getAngle)
+                .thenComparing(p -> GeometryUtil.distancePoints(inicio, p)));
+        ordenados.add(0, inicio);
+
+        // 4. Pila: el tope es el último elemento de la lista
+        List<Point> pila = new ArrayList<>();
+        pila.add(ordenados.get(0));
+        pila.add(ordenados.get(1));
+
+        // 5. Mientras el giro no sea antihorario, se saca el tope
+        for (int i = 2; i < ordenados.size(); i++) {
+            Point r = ordenados.get(i);
+            while (pila.size() >= 2 && GeometryUtil.getOrietation3P(
+                    pila.get(pila.size() - 2), pila.get(pila.size() - 1), r)
+                    != Orientation3P.COUNTER_CLOCKWISE) {
+                pila.remove(pila.size() - 1);
+            }
+            pila.add(r);
+        }
+        return pila;
+    }
+
+    public static void main(String[] args) {
+        List<Point> points = GenerationData.generatePoints();
+        System.out.print("Jarvis: ");
+        jarvis(points).forEach(p -> System.out.print(p.getName() + " "));
+        System.out.print("\nGraham: ");
+        grahamScan(points).forEach(p -> System.out.print(p.getName() + " "));
+    }
+}

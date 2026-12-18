@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
@@ -278,21 +279,92 @@ public class GraphPoints {
         p.setEdges(new ArrayList<>(aristasSalientes));
     }
 
-    //aparte
-    public static Point puntoMedio(Point a, Point b) {
-        return new Point((a.getX() + b.getX()) / 2, (a.getY() + b.getY()) / 2);
+    public static Point getInterseccion(Line l1, Line l2) {
+        double a1 = l1.getA();
+        double b1 = l1.getB();
+        double c1 = l1.getC();
+
+        double a2 = l2.getA();
+        double b2 = l2.getB();
+        double c2 = l2.getC();
+        double determinante = a1 * b2 - a2 * b1;
+
+        if (determinante == 0) {
+            return null;
+        }
+        double x = (b1 * c2 - b2 * c1) / determinante;
+        double y = (a2 * c1 - a1 * c2) / determinante;
+        return new Point(x, y);
     }
 
-    // Centro del círculo que pasa por a, b y c (null si son colineales)
-    public static Point centroCircunscrito(Point a, Point b, Point c) {
-        if (getOrietation3P(a, b, c) == Orientation3P.COLLINEAR)
-            return null;   // no existe círculo
+    private static Point puntoMedio(Line l) {
+        double x = (l.getP().getX() + l.getQ().getX()) / 2;
+        double y = (l.getP().getY() + l.getQ().getY()) / 2;
+        return new Point(x, y);
+    }
 
-        // mediatriz = recta perpendicular que pasa por el punto medio
-        Line mediatrizAB = new Line(a, b).getRectaPerpendicular(puntoMedio(a, b));
-        Line mediatrizBC = new Line(b, c).getRectaPerpendicular(puntoMedio(b, c));
+    public static Line obtenerPerpendiculares(Line l) {
+        return l.getRectaPerpendicular(puntoMedio(l));
+    }
 
-        return intersection(mediatrizAB, mediatrizBC);
+    public static List<Line> perpendicularesInter(Line l1, Line l2, Line l3) {
+        List<Line> resultado = new ArrayList<>();
+
+        Point centro = GeometryUtil.intersection(obtenerPerpendiculares(l1), obtenerPerpendiculares(l2));
+        if (centro == null) return resultado; // puntos colineales
+
+        List<Line> lados = List.of(l1, l2, l3);
+        for (int i = 0; i < 3; i++) {
+            Line lado = lados.get(i);
+            Line otro = lados.get((i + 1) % 3);
+
+            Point opuesto = verticeOpuesto(lado, otro);
+            Point extremo = extremoRayo(lado, opuesto, centro);
+            resultado.add(new Line(centro, extremo));
+        }
+        return resultado;
+    }
+
+    public static List<Line> perpendicularesInterEsteSi(List<Line> lineas) {
+        return perpendicularesInter(lineas.get(0), lineas.get(1), lineas.get(2));
+    }
+
+    // devuelve el extremo de "otro" que NO pertenece a "lado"
+    private static Point verticeOpuesto(Line lado, Line otro) {
+        Point candidato = otro.getP();
+        if (candidato.equalsXY(lado.getP()) || candidato.equalsXY(lado.getQ())) {
+            return otro.getQ();
+        }
+        return candidato;
+    }
+
+    private static Point extremoRayo(Line lado, Point opuesto, Point centro) {
+        double a = lado.getA();
+        double b = lado.getB();
+
+        double valor = a * opuesto.getX() + b * opuesto.getY() + lado.getC();
+        double signo = valor > 0 ? -1 : 1; // alejarse del vértice opuesto
+        double t = 100; // suficiente para salirse de la ventana
+
+        double x = centro.getX() + signo * a * t;
+        double y = centro.getY() + signo * b * t;
+        return new Point(x, y);
+    }
+
+    public static List<String> circulosInternos(List<Circle> circles) {
+        List<String> result = new ArrayList<>();
+        for (Circle chiquito : circles) {
+            for (Circle grande : circles) {
+                if (chiquito == grande) continue;
+                double d = GeometryUtil.distancePoints(chiquito.getCenterX()
+                        , chiquito.getCenterY(),
+                        grande.getCenterX(), grande.getCenterY());
+                if (d + chiquito.getRadius() <= grande.getRadius()) {
+                    result.add(chiquito.getName());
+                }
+            }
+        }
+        return result;
     }
 
     //2025
@@ -316,6 +388,32 @@ public class GraphPoints {
             System.out.println(p1.getName() + " " + p2.getName());
     }
 
+    public boolean esConvexo(List<Point> points) {
+        int n = points.size();
+        if (n < 3) return false; // no es un polígono
+
+        Orientation3P referencia = Orientation3P.COLLINEAR; // aún no hay referencia
+
+        for (int i = 0; i < n; i++) {
+            int q = (i + 1) % n;
+            int r = (i + 2) % n;
+
+            Orientation3P o3p = GeometryUtil
+                    .getOrietation3P(points.get(i), points.get(q), points.get(r));
+
+            if (o3p == Orientation3P.COLLINEAR) continue;
+
+            if (referencia == Orientation3P.COLLINEAR) {
+                referencia = o3p;   // primer giro encontrado
+            } else if (o3p != referencia) {
+                return false;       // giró hacia el otro lado
+            }
+        }
+        return true;
+    }
+
+
+
     public static void main(String[] args) {
 //        GraphPoints g;
 //        g = GenerationData.generateGrafo();
@@ -337,6 +435,20 @@ public class GraphPoints {
                 new Point("B", 3, 3),
                 new Point("C", 1, 50),
                 new Point("D", 50, 1)));
+
+        List<Point> puntos = Arrays.asList(new Point(4d, 7d)
+                , new Point(11d, 6d)
+                , new Point(4d, 7d)
+                , new Point(14d, 6d)
+                , new Point(10d, 6d));
+        List<Circle> circulos = Arrays.asList(
+                new Circle("C1", 4d, 7d, 1d)
+                , new Circle("C2", 11d, 6d, 3d)
+                , new Circle("C3", 4d, 7d, 2d)
+                , new Circle("C4", 14d, 6d, 2d)
+                , new Circle("C5", 10d, 6d, 1d));
+
+        System.out.println(circulosInternos(circulos));
 
 //        generarAristas("C");
 
