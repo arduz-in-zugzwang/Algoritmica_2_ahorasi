@@ -55,6 +55,19 @@ public class GeometryForm extends JFrame {
     List<String> pointsEstaticos= GenerationData.getPuntosEstaticos();
     int indexPointsEstaticos=0;
 
+    //preexamen
+    List<Point> puntos = Arrays.asList(new Point(4d, 7d)
+            , new Point(11d, 6d)
+            , new Point(4d, 7d)
+            , new Point(14d, 6d)
+            , new Point(10d, 6d));
+    List<Circle> circulos = Arrays.asList(
+            new Circle("C1", 4d, 7d, 1d)
+            , new Circle("C2", 11d, 6d, 5d)
+            , new Circle("C3", 4d, 7d, 2d)
+            , new Circle("C4", 14d, 6d, 2d)
+            , new Circle("C5", 10d, 6d, 1d));
+
     //practica
     List<Point> pointsEnRecta = new ArrayList<>();
 
@@ -66,7 +79,13 @@ public class GeometryForm extends JFrame {
 
     GraphPoints grafo= GenerationData.generateGrafo();
 
-    GraphPoints graph=GenerationData.generateGrafo();;
+    GraphPoints graph=GenerationData.generateGrafo();
+
+    List<List<Line>> escenarios= GenerationData.getLineas();
+
+    private List<Line> ladosTriangulo = new ArrayList<>();
+    private List<Line> lineasCentro = new ArrayList<>();
+    private int nroTriangulo = 0;
 
     public GeometryForm() throws HeadlessException {
         this.setTitle("Geometry");
@@ -98,6 +117,58 @@ public class GeometryForm extends JFrame {
         jmOpciones.add(jmTarea1);
 
         JMenuItem jmNextPoints = new JMenuItem("=>");
+
+        JMenuItem jmCirculos = new JMenuItem("Encontrar Circulos");
+        jmOpciones.add(jmCirculos);
+
+        jmCirculos.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                points.clear();
+                pointsHull.clear();
+                pointsTriangulo.clear();
+                lineasTriangulo.clear();
+                pointsEnRecta.clear();
+
+                JOptionPane.showMessageDialog(null,  GraphPoints.circulosInternos(circulos));
+
+                repaint();
+            }
+        });
+
+        JMenuItem jmInterseccionP = new JMenuItem("Intersección triangulos");
+        jmOpciones.add(jmInterseccionP);
+
+        jmInterseccionP.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                points.clear();
+                pointsHull.clear();
+                pointsTriangulo.clear();
+                lineasTriangulo.clear();
+                pointsEnRecta.clear();
+
+                List<List<Line>> escenarios = GenerationData.getLineas();
+                ladosTriangulo = escenarios.get(nroTriangulo);
+                lineasCentro = GraphPoints.perpendicularesInterEsteSi(ladosTriangulo);
+                nroTriangulo = (nroTriangulo + 1) % escenarios.size();
+
+                repaint();
+            }
+        });
+
+        JMenuItem jmDelaunay = new JMenuItem("Delaunay");
+        jmOpciones.add(jmDelaunay);
+
+        jmDelaunay.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                graph.insertarAristasEspecial("H");
+                //System.out.println(graph.estaDentroDeCirculo("H", "J", "K"));
+                System.out.println(graph.estaDentroDeCirculo("H", "A", "K"));
+                repaint();
+            }
+        });
 //        jmOpciones.add(jmNextPoints);
         menuBar.add(jmNextPoints);
 
@@ -182,6 +253,16 @@ public class GeometryForm extends JFrame {
         });
 
         jmTarea1.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                graph.insertarAristasEspecial("H");
+                //System.out.println(graph.estaDentroDeCirculo("H", "J", "K"));
+                System.out.println(graph.estaDentroDeCirculo("H", "A", "K"));
+                repaint();
+            }
+        });
+
+        jmDelaunay.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 graph.insertarAristasEspecial("H");
@@ -512,7 +593,7 @@ public class GeometryForm extends JFrame {
 /// ----------------------plano cartesiano
         drawGrid(g2d);
         //lo mormal
-        drawPoints(points, g2d, Color.BLACK);
+        drawPoints(ConvexHull.grahamScan(points), g2d, Color.BLACK);
         ///lo de la tarea
 //        drawPoints(points2, g2d, Color.BLACK);
 /// ---------------------jarvis
@@ -523,15 +604,15 @@ public class GeometryForm extends JFrame {
         //los puntos del triangulo
 //        drawPoints(pointsTriangulo, g2d, Color.MAGENTA);
         ///as lineas del triangulo
-        drawLines(lineasTriangulo, g2d, Color.BLUE);
-        //---------------
-//        drawPoints(intersections, g2d, new Color(0, 150, 0));
-
-        drawPoints(pointsEnRecta, g2d, Color.GREEN);
-        drawPolygons(pointsEnRecta, g2d, Color.BLUE);
+//        drawLines(lineasTriangulo, g2d, Color.BLUE);
+//        //---------------
+////        drawPoints(intersections, g2d, new Color(0, 150, 0));
+//
+//        drawPoints(pointsEnRecta, g2d, Color.GREEN);
+//        drawPolygons(pointsEnRecta, g2d, Color.BLUE);
 
         // Pintar las rectas de la intersección
-        drawLines(linesInterseccion, g2d, Color.PINK);
+//        drawLines(linesInterseccion, g2d, Color.PINK);
 
 //        drawLines(lineasPerpendiculares,g2d,Color.GREEN);
 //
@@ -540,10 +621,23 @@ public class GeometryForm extends JFrame {
 //
 //        //circulos
 //        drawCircles(circles,g2d,Color.GREEN);
+        drawCircles(circulos,g2d,Color.PINK);
+        drawPoints(puntos,g2d,Color.BLACK);
 
 
-        drawGraph(grafo,g2d,Color.BLACK,Color.DARK_GRAY);
-        drawGraph(graph, g2d, Color.BLACK, Color.BLACK);
+//        drawGraph(grafo,g2d,Color.BLACK,Color.DARK_GRAY);
+//        drawGraph(graph, g2d, Color.BLACK, Color.BLACK);
+//        drawLines(ladosTriangulo, g2d, Color.BLUE);
+//        drawLines(lineasCentro, g2d, Color.GREEN);
+//
+//        for (Line lado : ladosTriangulo) {
+//            drawPoint(lado.getP(), g2d, Color.BLUE);
+//            drawPoint(lado.getQ(), g2d, Color.BLUE);
+//        }
+//
+//        if (!lineasCentro.isEmpty()) {
+//            drawPoint(lineasCentro.get(0).getQ(), g2d, Color.RED); // el centro
+//        }
     }
 
     private void drawDefaultFigures(Graphics2D g2d) {
@@ -578,6 +672,7 @@ public class GeometryForm extends JFrame {
         g2d.drawPolygon(valuesX, valuesY, valuesX.length);
     }
 
+///el punto de la interseccion dado 2 líneas
     public static Point getInterseccion(Line l1, Line l2) {
         double a1 = l1.getA();
         double b1 = l1.getB();

@@ -16,9 +16,9 @@ import java.util.List;
 public class Line { // ax + by + c = 0
 
     private String name;
-    private Double a; // constante de x
-    private Double b; // constante de y
-    private Double c; // constante
+    private  Double a; // constante de x
+    private  Double b; // constante de y
+    private  Double c; // constante
 
     private Double m; // pendiente
 
@@ -150,6 +150,7 @@ public class Line { // ax + by + c = 0
 
     //ojo tomar en cuenta que es Double talvez sea mejor
     //return Math.abs(operacion)<0.000001;
+    //NO DEBERIA DE SER ESTATICO NI EL DE ARRIBA
     public boolean perteneceRecta(Point p) {
         return Math.abs(a*p.getX()+b*p.getY()+c)==0;
     }

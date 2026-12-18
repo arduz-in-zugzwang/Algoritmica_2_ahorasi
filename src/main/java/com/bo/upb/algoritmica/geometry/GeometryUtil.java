@@ -159,6 +159,15 @@ public class GeometryUtil {
         return new Circle(centerX, centerY, radius);
     }
 
+    public static double calcularAngulos(Point p, Point q) {
+        double dx = q.getX() - p.getX();
+        double dy = q.getY() - p.getY();
+
+        // Math.atan2 devuelve radianes; Math.toDegrees lo convierte a grados
+        double angle = Math.toDegrees(Math.atan2(dy, dx));
+        return angle;
+    }
+
     public static void main(String[] args) {
 //        Line l1,l2;
 //        l1 = new Line(new Point(4d, 1d), new Point(7d, 11d));
